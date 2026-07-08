@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="same-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdnjs.cloudflare.com https://api.qrserver.com; script-src 'self' https://cdnjs.cloudflare.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.qrserver.com; connect-src 'self' https://api.qrserver.com;">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0b5bd7">
+  <title>sFlt-1 / PlGF Pre-Eclampsia CRF — Patient Screening System</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.js"></script>
+  <style>
+    :root {
+      --bg: #eef4fa;
+      --surface: #ffffff;
+      --surface-2: #f6f9fc;
+      --primary: #0b5fa5;
+      --primary-dark: #073f6e;
+      --primary-light: #e4f0fb;
+      --accent: #12a894;
+      --text: #152435;
+      --muted: #5c7488;
+      --border: #d7e3ef;
+      --danger: #c94444;
+      --danger-light: #fbe9e9;
+      --success: #1f9d6f;
+      --success-light: #e7f8f1;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(11, 95, 165, 0.08);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body.dark {
+      --bg: #0b1520;
+      --surface: #101d2b;
+      --surface-2: #152436;
+      --primary: #3d95e0;
+      --primary-dark: #8fc3ee;
+      --primary-light: #152c40;
+      --text: #e7eef6;
+      --muted: #8fa3b8;
+      --border: #213244;
+      --danger: #e17070;
+      --danger-light: #2c1518;
+      --success: #4fd8a4;
+      --success-light: #0f2a22;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      transition: background .2s, color .2s;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- Top bar ---------- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .brand .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .brand small {
+      display: block;
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .icon-btn:hover {
+      background: var(--primary-light);
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 12px 5px 5px;
+      font-size: 13px;
+    }
+
+    .user-chip .avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .main {
+      flex: 1;
+      padding: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* ---------- Login ---------- */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, var(--bg), var(--primary-light));
+      padding: 20px;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 36px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .login-card h1 {
+      font-size: 19px;
+      margin: 14px 0 2px;
+      color: var(--primary-dark);
+    }
+
+    .login-card p.sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 22px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .role-toggle {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .role-toggle button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .role-toggle button.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 14px;
+      line-height: 1.5;
+    }
+
+    .error-msg {
+      background: var(--danger-light);
+      color: var(--danger);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    /* ---------- Dashboard ---------- */
+    .dash-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .dash-header h1 {
+      font-size: 22px;
+      margin: 0;
+      color: var(--primary-dark);
+    }
+
+    .dash-header p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card .num {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .stat-card .lbl {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: var(--radius);
+    }
+
+    .toolbar input,
+    .toolbar select {
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .toolbar .spacer {
+      flex: 1;
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: auto;
+      box-shadow: var(--shadow);
+    }
+
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 760px;
+    }
+
+    table.data th {
+      text-align: left;
+      padding: 11px 12px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+    }
+
+    table.data td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.data tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge.ok {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .badge.draft {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .row-actions button {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .row-actions button:hover {
+      background: var(--primary-light);
+    }
+
+    .empty-state {
+      padding: 50px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* ---------- Form ---------- */
+    .form-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 6px 6px 0 0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width .25s;
+    }
+
+    .section-nav {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 14px 18px 0;
+    }
+
+    .section-nav button {
+      flex-shrink: 0;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .section-nav button.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .section-nav button.done::after {
+      content: " ✓";
+      color: var(--success);
+    }
+
+    .form-body {
+      padding: 22px;
+    }
+
+    .form-body h2 {
+      font-size: 17px;
+      color: var(--primary-dark);
+      margin: 0 0 4px;
+    }
+
+    .form-body .section-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media(max-width:640px) {
+
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .req::after {
+      content: " *";
+      color: var(--danger);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      font-size: 13.5px;
+    }
+
+    .check-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 2px 14px;
+    }
+
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px 6px;
+      margin: 0 0 14px;
+    }
+
+    legend {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      padding: 0 6px;
+    }
+
+    .timepoint-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .timepoint-table th,
+    .timepoint-table td {
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .timepoint-table th {
+      background: var(--surface-2);
+      font-size: 11px;
+    }
+
+    .timepoint-table td:first-child,
+    .timepoint-table th:first-child {
+      text-align: left;
+      min-width: 190px;
+      font-weight: 600;
+    }
+
+    .timepoint-table input[type=checkbox] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+    }
+
+    .timepoint-table input[type=text] {
+      width: 64px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+
+    .radio-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 13.5px;
+    }
+
+    .radio-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    .form-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 22px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .autosave-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .conditional-box {
+      border-left: 3px solid var(--primary);
+      background: var(--primary-light);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 14px;
+      margin-top: 6px;
+    }
+
+    .signature-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .signature-box input {
+      text-align: center;
+      font-family: 'Brush Script MT', cursive;
+      font-size: 22px;
+      border: none;
+      border-bottom: 2px solid var(--border);
+      background: transparent;
+      color: var(--primary-dark);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
+      z-index: 100;
+      animation: slideIn .25s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 20, 30, .5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 24px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      color: var(--primary-dark);
+    }
+
+    .modal p {
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .modal .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .view-doc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .view-doc h2 {
+      color: var(--primary-dark);
+    }
+
+    .view-doc table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+    }
+
+    .view-doc td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 16px;
+      margin-bottom: 14px;
+    }
+
+    .kv div span.k {
+      color: var(--muted);
+      display: block;
+      font-size: 11.5px;
+    }
+
+    .qr-box {
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    .otp-banner {
+      background: var(--success-light);
+      color: var(--success);
+      border: 1px dashed var(--success);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .method-toggle {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .method-toggle button {
+      flex: 1;
+      padding: 9px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+
+    .method-toggle button.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .scan-video-wrap {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      background: #000;
+    }
+
+    .scan-video-wrap video {
+      width: 100%;
+      display: block;
+    }
+
+    .scan-frame {
+      position: absolute;
+      inset: 15%;
+      border: 3px solid var(--accent);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .admin-tabs button {
+      padding: 9px 16px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .admin-tabs button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .status-active {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .status-terminated {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .credential-box {
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .credential-box code {
+      background: var(--surface);
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      font-weight: 700;
+    }
+
+    .back-link {
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      background: none;
+      border: none;
+      padding: 0;
+      margin-bottom: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .view-doc.printable h3 {
+      color: var(--primary-dark);
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin: 22px 0 10px;
+    }
+
+    .view-doc.printable table th {
+      background: var(--surface-2);
+      padding: 6px 7px;
+      font-size: 11px;
+    }
+
+    .view-doc.printable table td {
+      font-size: 12px;
+    }
+
+    .print-header {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+      }
+
+      .topbar,
+      .no-print,
+      .form-shell .section-nav,
+      .toast {
+        display: none !important;
+      }
+
+      .main {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+
+      .view-doc.printable {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+
+      .print-header {
+        display: block;
+        border-bottom: 2px solid #0b5fa5;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+      }
+
+      .view-doc.printable h2,
+      .view-doc.printable h3 {
+        color: #0b5fa5 !important;
+      }
+
+      .kv div span.k {
+        color: #5c7488 !important;
+      }
+
+      table,
+      tr,
+      td,
+      th {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script>
+    /* ============================================================
+       sFlt-1 / PlGF Pre-Eclampsia CRF — Patient Screening System 
+       ============================================================ */
+
+    /* Storage API Polyfill - using localStorage */
+    if (!window.storage) {
+      window.storage = {
+        async get(key, shared) {
+          try {
+            const val = localStorage.getItem(key);
+            return val ? { value: val } : null;
+          } catch (e) { return null; }
+        },
+        async set(key, value, shared) {
+          try {
+            localStorage.setItem(key, value);
+            return true;
+          } catch (e) { return false; }
+        },
+        async delete(key, shared) {
+          try {
+            localStorage.removeItem(key);
+            return true;
+          } catch (e) { return false; }
+        },
+        async list(prefix, shared) {
+          try {
+            const keys = [];
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              if (k.startsWith(prefix)) keys.push(k);
+            }
+            return { keys };
+          } catch (e) { return { keys: [] }; }
+        }
+      };
+    }
+
+    const SECURITY_SETTINGS = {
+      sessionIdleTimeoutMs: 20 * 60 * 1000,
+      sessionRefreshMs: 5 * 60 * 1000,
+      maxStaffLoginAttempts: 5,
+      staffLoginLockoutMs: 10 * 60 * 1000,
+      maxOtpRequests: 3,
+      otpLockoutMs: 15 * 60 * 1000,
+      auditPrefix: 'audit:',
+      staffAccountPrefix: 'staffaccount:',
+      patientAccountPrefix: 'patientaccount:',
+      submissionPrefix: 'submission:',
+      draftPrefix: 'draft:'
+    };
+
+    const Audit = {
+      async record(event, details = {}) {
+        try {
+          const timestamp = new Date().toISOString();
+          const id = 'audit:' + timestamp + ':' + Math.random().toString(36).slice(2, 8);
+          const entry = { id, event, details, recordedAt: timestamp };
+          await window.storage.set(id, JSON.stringify(entry), true);
+        } catch (error) {
+          console.warn('Audit record failed', error);
+        }
+      },
+      async list() {
+        const keys = await storageList(SECURITY_SETTINGS.auditPrefix, true);
+        const list = [];
+        for (const key of keys) {
+          const value = await storageGet(key, true);
+          if (!value) continue;
+          try { list.push(JSON.parse(value)); } catch (err) { }
+        }
+        list.sort((a, b) => new Date(b.recordedAt) - new Date(a.recordedAt));
+        return list;
+      }
+    };
+
+    const Security = {
+      async hashText(value) {
+        if (!value || !window.crypto || !window.crypto.subtle) return value;
+        const encoder = new TextEncoder();
+        const data = encoder.encode(value);
+        const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      },
+      safeText(value) {
+        return escapeHtml(String(value === undefined || value === null ? '' : value));
+      },
+      createToken() {
+        return Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+      },
+      throttleStore: {},
+      canAttempt(key, limit, windowMs) {
+        const now = Date.now();
+        const entry = this.throttleStore[key] || { count: 0, resetAt: now + windowMs };
+        if (now > entry.resetAt) { entry.count = 0; entry.resetAt = now + windowMs; }
+        if (entry.count >= limit) { this.throttleStore[key] = entry; return false; }
+        return true;
+      },
+      recordAttempt(key, windowMs) {
+        const now = Date.now();
+        const entry = this.throttleStore[key] || { count: 0, resetAt: now + windowMs };
+        if (now > entry.resetAt) { entry.count = 0; entry.resetAt = now + windowMs; }
+        entry.count += 1;
+        this.throttleStore[key] = entry;
+        return entry;
+      }
+    };
+
+    const Session = {
+      create(user) {
+        const token = Security.createToken();
+        const expiresAt = Date.now() + SECURITY_SETTINGS.sessionIdleTimeoutMs;
+        const session = { token, user: { username: user.username, role: user.role, name: user.name }, expiresAt };
+        state.session = session;
+        sessionStorage.setItem('sessionToken', token);
+        sessionStorage.setItem('sessionExpiresAt', String(expiresAt));
+        sessionStorage.setItem('sessionUser', JSON.stringify(session.user));
+        return session;
+      },
+      refresh() {
+        if (!state.session) return;
+        state.session.expiresAt = Date.now() + SECURITY_SETTINGS.sessionIdleTimeoutMs;
+        state.session.token = Security.createToken();
+        sessionStorage.setItem('sessionToken', state.session.token);
+        sessionStorage.setItem('sessionExpiresAt', String(state.session.expiresAt));
+        sessionStorage.setItem('sessionUser', JSON.stringify(state.session.user));
+      },
+      load() {
+        try {
+          const token = sessionStorage.getItem('sessionToken');
+          const expiresAt = Number(sessionStorage.getItem('sessionExpiresAt'));
+          const userJson = sessionStorage.getItem('sessionUser');
+          if (!token || !expiresAt || !userJson || Date.now() > expiresAt) return null;
+          const user = JSON.parse(userJson);
+          return { token, expiresAt, user };
+        } catch (e) { return null; }
+      },
+      validate() {
+        const session = this.load();
+        if (!session) { this.clear(); return false; }
+        if (Date.now() > session.expiresAt) { this.clear(); return false; }
+        if (!state.session || !state.session.user) {
+          state.session = session;
+          state.user = session.user;
+        }
+        const timeLeft = session.expiresAt - Date.now();
+        if (timeLeft < SECURITY_SETTINGS.sessionRefreshMs) this.refresh();
+        return true;
+      },
+      clear() {
+        state.session = null; sessionStorage.removeItem('sessionToken'); sessionStorage.removeItem('sessionExpiresAt'); sessionStorage.removeItem('sessionUser');
+      }
+    };
+
+    window.addEventListener('error', async (event) => {
+      try {
+        await Audit.record('client_error', { message: event.message, source: event.filename, line: event.lineno, column: event.colno });
+      } catch (e) { console.error('Audit error log failed', e); }
+    });
+    window.addEventListener('unhandledrejection', async (event) => {
+      try {
+        await Audit.record('client_promise_rejection', { reason: String(event.reason) });
+      } catch (e) { console.error('Audit promise log failed', e); }
+    });
+
+    const RBAC = {
+      canViewDashboard(user) { return !!user && ['admin', 'staff'].includes(user.role); },
+      canManageUsers(user) { return !!user && user.role === 'admin'; },
+      canManagePatients(user) { return !!user && ['admin', 'staff'].includes(user.role); },
+      canViewDiagnostics(user) { return !!user && user.role === 'admin'; }
+    };
+
+    const STUDY_TITLE = "The Role of sFlt-1 and PlGF as Novel Biomarkers in predicting Cardiovascular and Renal Outcomes in Pre-Eclampsia patients: an observational, single-centre study";
+
+    const DEMO_USERS = [
+      { username: 'admin', password: 'admin123', role: 'admin', name: 'Dr. Admin' },
+      { username: 'staff', password: 'staff123', role: 'staff', name: 'Research Staff' }
+    ];
+
+    const INCLUSION_FEATURES = [
+      "Systolic BP ≥ 140 mm Hg",
+      "Diastolic BP ≥ 90 mm Hg",
+      "New onset of proteinuria",
+      "Thrombocytopenia (platelets < 100,000/μL)",
+      "Elevated transaminases to twice the normal level",
+      "Elevated serum creatinine > 1.1 mg/dL",
+      "Pulmonary Edema",
+      "New-onset cerebral or visual disturbances"
+    ];
+    const INCLUSION_TIMEPOINTS = [
+      { key: 'admission', label: 'At admission' }, { key: 'd15', label: '15 days' }, { key: 'd30', label: '30 days' },
+      { key: 'd45', label: '45 days' }, { key: 'd60', label: '60 days' }, { key: 'd90', label: '90 days' }
+    ];
+
+    const BIOMARKER_ROWS = [
+      { key: 'sflt1', label: 'SFLT1' },
+      { key: 'pigf', label: 'PIGF' },
+      { key: 'ratio', label: 'Ratio' },
+      { key: 'ppcm', label: 'Features of PPCM (ECHO)' },
+      { key: 'ntprobnp', label: 'NT-Pro BNP' },
+      { key: 'praki', label: 'Features of PRAKI (CUB staging)' },
+      { key: 'bilTD', label: 'Hepatic dysfunction (LFT) — BIL T/D' },
+      { key: 'sgpt', label: 'Hepatic dysfunction (LFT) — SGPT' },
+      { key: 'sgot', label: 'Hepatic dysfunction (LFT) — SGOT' },
+      { key: 'alk', label: 'Hepatic dysfunction (LFT) — ALK' },
+      { key: 'platelets', label: 'Hematological dysfunction (Platelets)' },
+      { key: 'neuro', label: 'Neurological dysfunction (headache, seizures, altered sensorium)' }
+    ];
+    const BIOMARKER_TIMEPOINTS = [
+      { key: 'admission', label: 'At admission' }, { key: 'd15', label: '15 days' }, { key: 'd30', label: '30 days' },
+      { key: 'd45', label: '45 days' }, { key: 'd60', label: '60 days' }, { key: 'm3', label: '3 months' }, { key: 'm6', label: '6 months' }
+    ];
+
+    const COMPLICATIONS = {
+      hemorrhage: { label: 'Hemorrhage', items: ['Abortion', 'Ectopic pregnancy', 'Gestational Trophoblastic Disease', 'Antepartum Hemorrhage — Placenta previa', 'Antepartum Hemorrhage — Placental abruption', 'Scar dehiscence', 'Rupture Uterus', 'Intrapartum hemorrhage', 'Postpartum hemorrhage — Atonic', 'Postpartum hemorrhage — Traumatic', 'Postpartum hemorrhage — Mixed', 'Others'] },
+      infection: { label: 'Infection', items: ['Antepartum', 'Intrapartum', 'Postpartum', 'Postabortal'] },
+      htn: { label: 'Hypertensive disorder of pregnancy', items: ['Gestation hypertension', 'Pre-eclampsia — Mild', 'Pre-eclampsia — Severe', 'Eclampsia — Mild', 'Eclampsia — Severe'] },
+      labour: { label: 'Labour related disorder', items: ['Prolonged / Obstructed / Ruptured uterus', 'Inversion of Uterus', 'Retained placenta', 'Any other'] },
+      medical: { label: 'Medical disorder', items: ['Anemia', 'Diabetes', 'Heart disease', 'Respiratory tract infection', 'Any other'] },
+      incidental: { label: 'Incidental / accidental disorder', items: ['Trauma', 'Iatrogenic complication', 'Anesthetic complication', 'Intestinal perforation', 'Any other'] }
+    };
+
+    // Expose a global helper so inline onclick can open profile reliably
+    window.openProfile = function() { try { state.view = 'profile'; state.profileError = ''; state.profileSuccess = ''; render(); } catch (e) { console.error('openProfile failed', e); } };
+
+    const GESTATION_ADMISSION_OPTS = ['<12 weeks', '12-24 weeks', '24-37 weeks', '>37 weeks', 'Postabortal', 'Postnatal within 48 hrs', 'Postnatal day 3 to day 7', 'Postnatal day 8 to day 42'];
+    const DELIVERY_WEEK_OPTS = ['<12 weeks', '12-24 weeks', '24-37 weeks', '>37 weeks'];
+    const FINAL_DIAGNOSIS_OPTS = ['Discharge', 'Death', 'LAMA', 'DOPR', 'Absconded'];
+    const OBSTETRIC_OUTCOME_OPTS = ['NVD non assisted', 'NVD assisted', 'Emergency LSCS', 'Elective LSCS', 'Emergency laparotomy for a ruptured uterus', 'Emergency laparotomy for ruptured ectopic'];
+    const FETAL_OUTCOME_OPTS = ['Still birth / IUD', 'Neonatal death', 'Live birth', 'Live birth requiring ICU admission'];
+
+    const SECTIONS = ['Patient Information', 'Inclusion Criteria', 'Biomarker Monitoring', 'Complications', 'ANC & Delivery', 'Outcomes', 'Consent'];
+
+    /* ---------------- state ---------------- */
+    let state = {
+      view: 'login', // login | dashboard | form | viewRecord | patientGate | patientConfirm | patientForm
+      user: null,
+      darkMode: false,
+      loginMode: 'signin', // signin | signup
+      loginNotice: '',
+      loginError: '',
+      currentSection: 0,
+      form: {},
+      draftId: null,
+      editingId: null, // if editing an existing submission
+      submissions: [],
+      filters: { search: '', from: '', to: '', diagnosis: '' },
+      toast: null,
+      confirmModal: null,
+      viewingRecord: null,
+      patientAuth: { method: 'otp', identifier: '', otp: '', sentOtp: '', userId: '', password: '', error: '', scanning: false },
+      patientRecord: null,
+      patientAccount: null,
+      messages: [],
+      staffAccounts: [],
+      patientAccounts: [],
+      adminTab: 'patients', // patients | users | messages
+      lastEnrollmentMessage: null,
+        profileError: '',
+        profileSuccess: '',
+      _profileListenerAdded: false,
+      enrollmentModal: null,
+    };
+
+    /* ---------------- helpers ---------------- */
+    function setDeep(obj, path, value) {
+      const keys = path.split('.'); let o = obj;
+      for (let i = 0; i < keys.length - 1; i++) { if (o[keys[i]] === undefined || o[keys[i]] === null) o[keys[i]] = {}; o = o[keys[i]]; }
+      o[keys[keys.length - 1]] = value;
+    }
+    function getDeep(obj, path, fallback) {
+      const v = path.split('.').reduce((o, k) => (o && o[k] !== undefined) ? o[k] : undefined, obj);
+      return v === undefined ? (fallback !== undefined ? fallback : '') : v;
+    }
+    function showToast(msg) { state.toast = msg; render(); setTimeout(() => { state.toast = null; render(); }, 2600); }
+    function todayISO() { return new Date().toISOString().slice(0, 10); }
+    function escapeHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+    async function storageGet(key, shared) {
+      try { const r = await window.storage.get(key, !!shared); return r ? r.value : null; } catch (e) { return null; }
+    }
+    async function storageSet(key, value, shared) {
+      try { await window.storage.set(key, value, !!shared); return true; } catch (e) { console.error('storage set failed', e); return false; }
+    }
+    async function storageDelete(key, shared) {
+      try { await window.storage.delete(key, !!shared); return true; } catch (e) { return false; }
+    }
+    async function storageList(prefix, shared) {
+      try { const r = await window.storage.list(prefix, !!shared); return r ? r.keys : []; } catch (e) { return []; }
+    }
+
+    /* ---------------- data load/save ---------------- */
+    async function loadSubmissions() {
+      const keys = await storageList(SECURITY_SETTINGS.submissionPrefix, true);
+      const list = [];
+      for (const k of keys) {
+        const v = await storageGet(k, true);
+        if (v) { try { list.push(JSON.parse(v)); } catch (e) { } }
+      }
+      list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      state.submissions = list;
+    }
+
+    async function nextPatientId() {
+      let counterRaw = await storageGet('meta:counter', true);
+      let counter = counterRaw ? parseInt(counterRaw, 10) : 0;
+      counter += 1;
+      await storageSet('meta:counter', String(counter), true);
+      return 'SFLT-' + String(counter).padStart(4, '0');
+    }
+
+    /* ---------------- Staff / Patient accounts, OTP, messaging ---------------- */
+    async function seedAccountsIfNeeded() {
+      for (const u of DEMO_USERS) {
+        const existing = await storageGet(SECURITY_SETTINGS.staffAccountPrefix + u.username, true);
+        if (!existing) {
+          const hashed = await Security.hashText(u.password);
+          await storageSet(SECURITY_SETTINGS.staffAccountPrefix + u.username, JSON.stringify({ ...u, passwordHash: hashed, status: 'active' }), true);
+        }
+      }
+    }
+    async function loadStaffAccounts() {
+      const keys = await storageList(SECURITY_SETTINGS.staffAccountPrefix, true);
+      const list = [];
+      for (const k of keys) { const v = await storageGet(k, true); if (v) { try { list.push(JSON.parse(v)); } catch (e) { } } }
+      state.staffAccounts = list;
+    }
+    async function loadPatientAccounts() {
+      const keys = await storageList(SECURITY_SETTINGS.patientAccountPrefix, true);
+      const list = [];
+      for (const k of keys) { const v = await storageGet(k, true); if (v) { try { list.push(JSON.parse(v)); } catch (e) { } } }
+      state.patientAccounts = list;
+    }
+    async function loadMessages() {
+      const keys = await storageList('message:', true);
+      const list = [];
+      for (const k of keys) { const v = await storageGet(k, true); if (v) { try { list.push(JSON.parse(v)); } catch (e) { } } }
+      list.sort((a, b) => new Date(b.sentAt) - new Date(a.sentAt));
+      state.messages = list;
+    }
+    async function findStaffAccount(username) {
+      const v = await storageGet(SECURITY_SETTINGS.staffAccountPrefix + username, true);
+      return v ? JSON.parse(v) : null;
+    }
+    async function findPatientAccountByLookup(identifier) {
+      // identifier can be a Patient ID, UHID, or mobile number
+      const keys = await storageList(SECURITY_SETTINGS.patientAccountPrefix, true);
+      for (const k of keys) {
+        const v = await storageGet(k, true);
+        if (!v) continue;
+        const acc = JSON.parse(v);
+        if (acc.patientId === identifier || acc.uhid === identifier || acc.phone === identifier || acc.userId === identifier) return acc;
+      }
+      return null;
+    }
+    function randomCode(len, digitsOnly) {
+      const chars = digitsOnly ? '0123456789' : 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+    async function createPatientAccount(rec) {
+      const password = randomCode(6, true);
+      const passwordHash = await Security.hashText(password);
+      const acc = {
+        patientId: rec.patientId,
+        uhid: rec.form.uhid || '',
+        phone: rec.form.phone || '',
+        name: rec.form.patientName || '',
+        userId: rec.patientId,
+        passwordHash,
+        initialPassword: password,
+        status: 'active',
+        createdAt: new Date().toISOString()
+      };
+      await storageSet(SECURITY_SETTINGS.patientAccountPrefix + rec.patientId, JSON.stringify(acc), true);
+      return acc;
+    }
+    async function logMessage(patientId, name, phone, text) {
+      const msg = { id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), patientId, name, phone, text, sentAt: new Date().toISOString() };
+      await storageSet('message:' + msg.id, JSON.stringify(msg), true);
+      return msg;
+    }
+    async function sendEnrollmentMessage(rec, acc) {
+      const name = escapeHtml(rec.form.patientName || 'Patient');
+      const pid = escapeHtml(String(rec.patientId || ''));
+      const uid = escapeHtml(String(acc.userId || ''));
+      const ipw = acc.initialPassword ? escapeHtml(String(acc.initialPassword)) : 'sent separately';
+      const text = `Dear ${name}, you have been ENROLLED in the research study "sFlt-1/PlGF Biomarkers in Pre-Eclampsia" (KGMU). Your Patient ID: ${pid}. Patient Portal — User ID: ${uid}, Password: ${ipw}. Thank you for participating.`;
+      const msg = await logMessage(rec.patientId, rec.form.patientName, rec.form.phone, text);
+      state.lastEnrollmentMessage = msg;
+
+      // Clear initial plaintext password from stored patient account after sending
+      try {
+        const stored = await storageGet(SECURITY_SETTINGS.patientAccountPrefix + rec.patientId, true);
+        if (stored) {
+          const acct = JSON.parse(stored);
+          if (acct.initialPassword) {
+            delete acct.initialPassword;
+            acct.initialPasswordSentAt = new Date().toISOString();
+            await storageSet(SECURITY_SETTINGS.patientAccountPrefix + rec.patientId, JSON.stringify(acct), true);
+          }
+        }
+      } catch (e) {
+        Audit.record('enrollment_password_clear_error', { patientId: rec.patientId, error: String(e) });
+      }
+
+      return msg;
+    }
+    async function terminateStaff(username) {
+      const acc = await findStaffAccount(username); if (!acc) return;
+      acc.status = 'terminated'; await storageSet(SECURITY_SETTINGS.staffAccountPrefix + username, JSON.stringify(acc), true);
+    }
+    async function reactivateStaff(username) {
+      const acc = await findStaffAccount(username); if (!acc) return;
+      acc.status = 'active'; await storageSet(SECURITY_SETTINGS.staffAccountPrefix + username, JSON.stringify(acc), true);
+    }
+    async function terminatePatientAccount(patientId) {
+      const v = await storageGet(SECURITY_SETTINGS.patientAccountPrefix + patientId, true); if (!v) return;
+      const acc = JSON.parse(v); acc.status = 'terminated'; await storageSet(SECURITY_SETTINGS.patientAccountPrefix + patientId, JSON.stringify(acc), true);
+    }
+    async function reactivatePatientAccount(patientId) {
+      const v = await storageGet(SECURITY_SETTINGS.patientAccountPrefix + patientId, true); if (!v) return;
+      const acc = JSON.parse(v); acc.status = 'active'; await storageSet(SECURITY_SETTINGS.patientAccountPrefix + patientId, JSON.stringify(acc), true);
+    }
+
+    function draftKey() { return 'draft:' + (state.user ? state.user.username : 'anon'); }
+
+    async function saveDraft() {
+      const payload = JSON.stringify({ form: state.form, currentSection: state.currentSection, editingId: state.editingId, savedAt: new Date().toISOString() });
+      await storageSet(draftKey(), payload, false);
+    }
+    let autosaveTimer = null;
+    function scheduleAutosave() {
+      if (autosaveTimer) clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(async () => { await saveDraft(); renderAutosaveNoteOnly(); }, 900);
+    }
+    function renderAutosaveNoteOnly() {
+      const el = document.getElementById('autosaveNote');
+      if (el) el.textContent = 'Draft auto-saved ' + new Date().toLocaleTimeString();
+    }
+
+    async function loadDraftIfAny() {
+      const raw = await storageGet(draftKey(), false);
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch (e) { return null; }
+    }
+    async function clearDraft() { await storageDelete(draftKey(), false); }
+
+    /* ---------------- validation ---------------- */
+    function validateSection(idx) {
+      const errs = [];
+      if (idx === 0) {
+        if (!getDeep(state.form, 'patientName')) errs.push('Patient Name is required.');
+        if (!getDeep(state.form, 'uhid')) errs.push('Patient UHID is required.');
+        const age = getDeep(state.form, 'age');
+        if (age === '' || age === undefined) errs.push('Age is required.');
+        else if (Number(age) < 0) errs.push('Age cannot be negative.');
+        const phone = getDeep(state.form, 'phone');
+        if (phone && !/^[0-9+\-\s()]{7,15}$/.test(phone)) errs.push('Phone number looks invalid.');
+      }
+      if (idx === 6) {
+        if (!getDeep(state.form, 'consent.signature')) errs.push('Digital signature (typed name) is required.');
+        if (!getDeep(state.form, 'consent.researcherName')) errs.push('Researcher name is required.');
+      }
+      return errs;
+    }
+
+    async function checkDuplicateUHID() {
+      const uhid = getDeep(state.form, 'uhid');
+      if (!uhid) return false;
+      return state.submissions.some(s => s.form.uhid === uhid && s.id !== state.editingId);
+    }
+
+    /* ---------------- render root ---------------- */
+    function render() {
+      const root = document.getElementById('root');
+      document.body.classList.toggle('dark', state.darkMode);
+      if (state.view !== 'login' && state.view !== 'patientGate' && state.view !== 'patientForm' && state.view !== 'patientConfirm') {
+        if (!Session.validate()) {
+          state.session = null;
+          state.user = null;
+          state.loginError = 'Your session expired for security reasons. Please sign in again.';
+          state.view = 'login';
+          root.innerHTML = renderLogin(); bindLogin(); return;
+        }
+      }
+      if (state.view === 'login') { root.innerHTML = renderLogin(); bindLogin(); return; }
+      if (state.view === 'patientGate') { root.innerHTML = renderPatientGate(); bindPatientGate(); return; }
+      if (state.view === 'patientForm') { root.innerHTML = renderPatientForm(); bindPatientForm(); return; }
+      if (state.view === 'patientConfirm') { root.innerHTML = renderPatientConfirm(); bindPatientConfirm(); return; }
+      let html = renderTopbar();
+      if (state.view === 'dashboard') html += renderDashboard();
+      else if (state.view === 'form') html += renderFormShell();
+      else if (state.view === 'viewRecord') html += renderViewRecord();
+      else if (state.view === 'profile') html += renderProfile();
+      if (state.toast) html += `<div class="toast">${escapeHtml(state.toast)}</div>`;
+      if (state.confirmModal) html += renderConfirmModal();
+      if (state.enrollmentModal) html += renderEnrollmentModal();
+      root.innerHTML = `<div class="app">${html}</div>`;
+      bindGlobal();
+      if (state.view === 'dashboard') bindDashboard();
+      if (state.view === 'form') bindForm();
+      if (state.view === 'viewRecord') bindViewRecord();
+        if (state.view === 'profile') bindProfile();
+      if (state.confirmModal) bindConfirmModal();
+      if (state.enrollmentModal) bindEnrollmentModal();
+    }
+
+    /* ---------------- Login ---------------- */
+    function renderLogin() {
+      const isSignup = state.loginMode === 'signup';
+      return `
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="brand"><div class="logo">Rx</div><div><div>PE Biomarker Registry</div><small>KGMU · sFlt-1 / PlGF Study</small></div></div>
+      <h1>${isSignup ? 'Request a staff account' : 'Sign in to continue'}</h1>
+      <p class="sub">Patient Screening &amp; Case Report Form system</p>
+      ${state.loginError ? `<div class="error-msg">${escapeHtml(state.loginError)}</div>` : ''}
+      ${state.loginNotice ? `<div class="credential-box">${escapeHtml(state.loginNotice)}</div>` : ''}
+      ${isSignup ? `
+      <form id="signupForm">
+        <div class="field"><label>Full Name</label><input id="signupName" type="text" required></div>
+        <div class="field"><label>Choose a Username</label><input id="signupUser" type="text" autocomplete="username" required></div>
+        <div class="field"><label>Choose a Password</label><input id="signupPass" type="password" autocomplete="new-password" minlength="6" required></div>
+        <button class="btn btn-primary" type="submit">Submit request</button>
+      </form>
+      <div class="hint">New staff accounts are created in a <strong>pending</strong> state. An admin must approve the request in Admin → Users &amp; Access before the account can sign in.</div>
+      <button class="btn btn-ghost" id="backToSignin" type="button" style="width:100%;margin-top:10px;">← Back to sign in</button>
+      ` : `
+      <form id="loginForm">
+        <div class="field"><label>Username</label><input id="loginUser" type="text" autocomplete="username" required></div>
+        <div class="field"><label>Password</label><input id="loginPass" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+      </form>
+      <div class="hint">Prototype demo credentials — staff / staff123, admin / admin123. This is an app-level access gate, not hospital-grade security; treat it as a working prototype for real deployment planning, not production PHI access control.</div>
+      <button class="btn btn-ghost" id="goSignup" type="button" style="width:100%;margin-top:10px;">New staff member? Request an account →</button>
+      `}
+    </div>
+  </div>`;
+    }
+    function bindLogin() {
+      const goSignup = document.getElementById('goSignup');
+      if (goSignup) { goSignup.addEventListener('click', () => { state.loginMode = 'signup'; state.loginError = ''; state.loginNotice = ''; render(); }); }
+      const backToSignin = document.getElementById('backToSignin');
+      if (backToSignin) { backToSignin.addEventListener('click', () => { state.loginMode = 'signin'; state.loginError = ''; state.loginNotice = ''; render(); }); }
+      const signupForm = document.getElementById('signupForm');
+      if (signupForm) {
+        signupForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = document.getElementById('signupName').value.trim();
+          const uname = document.getElementById('signupUser').value.trim();
+          const pass = document.getElementById('signupPass').value;
+          if (!name || !uname || pass.length < 6) { state.loginError = 'Please fill all fields (password must be at least 6 characters).'; render(); return; }
+          const existing = await findStaffAccount(uname);
+          if (existing) { state.loginError = 'That username is already taken.'; render(); return; }
+          const hashed = await Security.hashText(pass);
+          await storageSet(SECURITY_SETTINGS.staffAccountPrefix + uname, JSON.stringify({ username: uname, passwordHash: hashed, name, role: 'staff', status: 'pending' }), true);
+          await Audit.record('staff_signup_request', { username: uname, name });
+          state.loginMode = 'signin'; state.loginError = '';
+          state.loginNotice = 'Request submitted. An admin needs to approve your account before you can sign in.';
+          render();
+        });
+      }
+      const form = document.getElementById('loginForm');
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const u = document.getElementById('loginUser').value.trim();
+          const p = document.getElementById('loginPass').value;
+          const rateKey = `staff-login:${u}`;
+          if (!Security.canAttempt(rateKey, SECURITY_SETTINGS.maxStaffLoginAttempts, SECURITY_SETTINGS.staffLoginLockoutMs)) {
+            state.loginError = 'Too many login attempts. Please wait and try again later.'; render(); return; }
+          Security.recordAttempt(rateKey, SECURITY_SETTINGS.staffLoginLockoutMs);
+          const acc = await findStaffAccount(u);
+          const expectedHash = acc ? acc.passwordHash : null;
+          const suppliedHash = await Security.hashText(p);
+          const passwordValid = acc && (expectedHash === suppliedHash || acc.password === p);
+          if (!acc || !passwordValid) {
+            await Audit.record('staff_login_failure', { username: u, reason: 'invalid_credentials' });
+            state.loginError = 'Invalid username or password.'; render(); return; }
+          if (acc.status === 'terminated') { await Audit.record('staff_login_blocked', { username: u, reason: 'terminated' }); state.loginError = 'This account has been terminated by an administrator. Contact your admin for access.'; render(); return; }
+          if (acc.status === 'pending') { await Audit.record('staff_login_blocked', { username: u, reason: 'pending' }); state.loginError = 'Your account is awaiting admin approval. Please check back later.'; render(); return; }
+          if (!acc.passwordHash && acc.password) {
+            acc.passwordHash = suppliedHash;
+            delete acc.password;
+            await storageSet(SECURITY_SETTINGS.staffAccountPrefix + u, JSON.stringify(acc), true);
+          }
+          state.user = acc; Session.create(acc); state.loginError = ''; state.loginNotice = '';
+          state.view = 'dashboard'; state.adminTab = 'patients';
+          await loadSubmissions();
+          if (acc.role === 'admin') { await loadStaffAccounts(); await loadPatientAccounts(); await loadMessages(); }
+          await Audit.record('staff_login_success', { username: u, role: acc.role });
+          render();
+        });
+      }
+    }
+
+    /* ---------------- Topbar ---------------- */
+    function renderTopbar() {
+      return `
+  <div class="topbar">
+    <div class="brand" style="cursor:pointer" id="brandHome"><div class="logo">Rx</div><div><div>PE Biomarker Registry</div><small>${state.user.role === 'admin' ? 'Admin' : 'Research Staff'} Dashboard</small></div></div>
+    <div class="top-actions">
+      <button class="icon-btn" id="toggleDark">${state.darkMode ? '☀️ Light' : '🌙 Dark'}</button>
+      <div class="user-chip" id="userProfile" style="cursor:pointer"><div class="avatar">${escapeHtml(state.user.name[0])}</div>${escapeHtml(state.user.name)}</div>
+      <button class="icon-btn" id="logoutBtn">Log out</button>
+    </div>
+  </div>`;
+    }
+    function bindGlobal() {
+      const td = document.getElementById('toggleDark'); if (td) td.addEventListener('click', () => { state.darkMode = !state.darkMode; render(); });
+      const lb = document.getElementById('logoutBtn'); if (lb) lb.addEventListener('click', () => { Session.clear(); state.view = 'login'; state.user = null; render(); });
+      const bh = document.getElementById('brandHome'); if (bh) bh.addEventListener('click', () => { state.view = 'dashboard'; render(); });
+      const up = document.getElementById('userProfile'); if (up) up.addEventListener('click', () => { state.view = 'profile'; state.profileError = ''; state.profileSuccess = ''; render(); });
+      // Add delegated click handler once as a fallback (handles cases where element isn't found during binding)
+      if (!state._profileListenerAdded) {
+        document.body.addEventListener('click', (e) => {
+          try {
+            const el = e.target.closest && e.target.closest('#userProfile');
+            if (el) {
+              state.view = 'profile'; state.profileError = ''; state.profileSuccess = ''; render();
+            }
+          } catch (err) { }
+        });
+        state._profileListenerAdded = true;
+      }
+    }
+
+    /* ---------------- Dashboard ---------------- */
+    function computeStats() {
+      const now = new Date();
+      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startOfWeek = new Date(startOfDay); startOfWeek.setDate(startOfDay.getDate() - 7);
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      let today = 0, week = 0, month = 0;
+      state.submissions.forEach(s => {
+        const d = new Date(s.createdAt);
+        if (d >= startOfDay) today++;
+        if (d >= startOfWeek) week++;
+        if (d >= startOfMonth) month++;
+      });
+      return { total: state.submissions.length, today, week, month };
+    }
+    function filteredSubmissions() {
+      const f = state.filters;
+      return state.submissions.filter(s => {
+        const name = (s.form.patientName || '').toLowerCase();
+        const uhid = (s.form.uhid || '').toLowerCase();
+        const id = (s.patientId || '').toLowerCase();
+        if (f.search) {
+          const q = f.search.toLowerCase();
+          if (!name.includes(q) && !uhid.includes(q) && !id.includes(q)) return false;
+        }
+        if (f.from && new Date(s.createdAt) < new Date(f.from)) return false;
+        if (f.to && new Date(s.createdAt) > new Date(f.to + 'T23:59:59')) return false;
+        if (f.diagnosis) {
+          const dx = (s.form.diagnosisAdmission || '').toLowerCase();
+          if (!dx.includes(f.diagnosis.toLowerCase())) return false;
+        }
+        return true;
+      });
+    }
+    function renderDashboard() {
+      const isAdmin = state.user.role === 'admin';
+      return `
+  <div class="main">
+    <div class="dash-header">
+      <div><h1>${isAdmin ? 'Admin' : 'Patient Screening'} Dashboard</h1><p>${STUDY_TITLE.slice(0, 90)}…</p></div>
+      ${state.adminTab === 'patients' || !isAdmin ? `<button class="btn btn-primary" id="newScreeningBtn">+ New Screening</button>` : ''}
+    </div>
+    ${isAdmin ? `
+    <div class="admin-tabs">
+      <button data-tab="patients" class="${state.adminTab === 'patients' ? 'active' : ''}">Patients</button>
+      <button data-tab="users" class="${state.adminTab === 'users' ? 'active' : ''}">Users &amp; Access</button>
+      <button data-tab="messages" class="${state.adminTab === 'messages' ? 'active' : ''}">Messages</button>
+      <button data-tab="diagnostics" class="${state.adminTab === 'diagnostics' ? 'active' : ''}">Diagnostics</button>
+    </div>` : ''}
+    ${(!isAdmin || state.adminTab === 'patients') ? renderPatientsTab() : ''}
+    ${(isAdmin && state.adminTab === 'users') ? renderUsersTab() : ''}
+    ${(isAdmin && state.adminTab === 'messages') ? renderMessagesTab() : ''}
+    ${(isAdmin && state.adminTab === 'diagnostics') ? renderDiagnosticsTab() : ''}
+  </div>`;
+    }
+
+    function renderPatientsTab() {
+      const stats = computeStats();
+      const rows = filteredSubmissions();
+      return `
+    <div class="stat-grid">
+      <div class="stat-card"><div class="num">${stats.total}</div><div class="lbl">Total Patients</div></div>
+      <div class="stat-card"><div class="num">${stats.today}</div><div class="lbl">Today</div></div>
+      <div class="stat-card"><div class="num">${stats.week}</div><div class="lbl">Last 7 Days</div></div>
+      <div class="stat-card"><div class="num">${stats.month}</div><div class="lbl">This Month</div></div>
+    </div>
+    <div class="toolbar">
+      <input id="fSearch" placeholder="Search name / UHID / Patient ID" value="${escapeHtml(state.filters.search)}">
+      <input id="fFrom" type="date" value="${escapeHtml(state.filters.from)}">
+      <input id="fTo" type="date" value="${escapeHtml(state.filters.to)}">
+      <input id="fDx" placeholder="Filter by diagnosis" value="${escapeHtml(state.filters.diagnosis)}">
+      <div class="spacer"></div>
+      <button class="btn btn-secondary" id="exportExcelBtn">⬇ Export Excel</button>
+      <button class="btn btn-secondary" id="exportCsvBtn">⬇ Export CSV</button>
+    </div>
+    <div class="table-wrap">
+      ${rows.length === 0 ? `<div class="empty-state">No patients yet. Click <strong>New Screening</strong> to enter the first case.</div>` : `
+      <table class="data">
+        <thead><tr><th>Patient ID</th><th>Name</th><th>UHID</th><th>Age</th><th>Diagnosis</th><th>Recorded</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${rows.map(s => `
+            <tr>
+              <td>${escapeHtml(s.patientId)}</td>
+              <td>${escapeHtml(s.form.patientName || '')}</td>
+              <td>${escapeHtml(s.form.uhid || '')}</td>
+              <td>${escapeHtml(s.form.age || '')}</td>
+              <td>${escapeHtml((s.form.diagnosisAdmission || '').slice(0, 40))}</td>
+              <td>${new Date(s.createdAt).toLocaleString()}</td>
+              <td><span class="badge ok">Submitted</span></td>
+              <td><div class="row-actions">
+                <button data-id="${s.id}" class="viewBtn">View</button>
+                <button data-id="${s.id}" class="editBtn">Edit</button>
+                <button data-id="${s.id}" class="pdfBtn">PDF</button>
+                <button data-id="${s.id}" class="deleteBtn" style="color:var(--danger)">Delete</button>
+              </div></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>`}
+    </div>`;
+    }
+
+    function renderUsersTab() {
+      const pending = state.staffAccounts.filter(u => u.status === 'pending');
+      const staff = state.staffAccounts.filter(u => u.status !== 'pending');
+      const patients = state.patientAccounts;
+      return `
+    ${pending.length > 0 ? `
+    <div class="table-wrap" style="margin-bottom:22px;border-color:var(--danger);">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border);"><strong>⏳ Pending Staff Requests</strong> <span style="color:var(--muted);font-size:12.5px;">(signed up, awaiting your approval)</span></div>
+      <table class="data">
+        <thead><tr><th>Username</th><th>Name</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${pending.map(u => `
+            <tr>
+              <td>${escapeHtml(u.username)}</td><td>${escapeHtml(u.name)}</td>
+              <td><div class="row-actions">
+                <button data-username="${escapeHtml(u.username)}" class="approveStaffBtn" style="color:var(--success)">Approve</button>
+                <button data-username="${escapeHtml(u.username)}" class="rejectStaffBtn" style="color:var(--danger)">Reject</button>
+              </div></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>` : ''}
+    <div class="table-wrap" style="margin-bottom:22px;">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <strong>Staff Accounts</strong>
+        <button class="btn btn-secondary" id="addStaffBtn" style="padding:8px 12px;font-size:12.5px;">+ Add Staff</button>
+      </div>
+      <table class="data">
+        <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${staff.map(u => `
+            <tr>
+              <td>${escapeHtml(u.username)}</td><td>${escapeHtml(u.name)}</td><td>${escapeHtml(u.role)}</td>
+              <td><span class="${u.status === 'active' ? 'status-active' : 'status-terminated'}">${u.status === 'active' ? 'Active' : 'Terminated'}</span></td>
+              <td><div class="row-actions">
+                ${u.status === 'active'
+          ? `<button data-username="${escapeHtml(u.username)}" class="terminateStaffBtn" style="color:var(--danger)">Terminate</button>`
+          : `<button data-username="${escapeHtml(u.username)}" class="reactivateStaffBtn" style="color:var(--success)">Reactivate</button>`}
+              </div></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border);"><strong>Patient Portal Accounts</strong> <span style="color:var(--muted);font-size:12.5px;">(auto-created when a CRF is submitted)</span></div>
+      ${patients.length === 0 ? `<div class="empty-state">No patient portal accounts yet.</div>` : `
+      <table class="data">
+        <thead><tr><th>User ID</th><th>Name</th><th>UHID</th><th>Mobile</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${patients.map(p => `
+            <tr>
+              <td>${escapeHtml(p.userId)}</td><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.uhid)}</td><td>${escapeHtml(p.phone)}</td>
+              <td><span class="${p.status === 'active' ? 'status-active' : 'status-terminated'}">${p.status === 'active' ? 'Active' : 'Terminated'}</span></td>
+              <td><div class="row-actions">
+                ${p.status === 'active'
+              ? `<button data-pid="${escapeHtml(p.patientId)}" class="terminatePatientBtn" style="color:var(--danger)">Terminate participation</button>`
+              : `<button data-pid="${escapeHtml(p.patientId)}" class="reactivatePatientBtn" style="color:var(--success)">Reactivate</button>`}
+              </div></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>`}
+    </div>`;
+    }
+
+    function renderMessagesTab() {
+      const msgs = state.messages;
+      return `
+    <div class="table-wrap">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border);"><strong>Enrollment Message Log</strong> <span style="color:var(--muted);font-size:12.5px;">(simulated — no live SMS/WhatsApp gateway connected in this prototype)</span></div>
+      ${msgs.length === 0 ? `<div class="empty-state">No messages sent yet.</div>` : `
+      <table class="data">
+        <thead><tr><th>Patient ID</th><th>Name</th><th>Phone</th><th>Message</th><th>Sent</th></tr></thead>
+        <tbody>
+          ${msgs.map(m => `<tr><td>${escapeHtml(m.patientId)}</td><td>${escapeHtml(m.name)}</td><td>${escapeHtml(m.phone)}</td><td style="max-width:340px;">${escapeHtml(m.text)}</td><td>${new Date(m.sentAt).toLocaleString()}</td></tr>`).join('')}
+        </tbody>
+      </table>`}
+    </div>`;
+    }
+
+    function isLocalStorageAvailable() {
+      try { localStorage.setItem('_check', '1'); localStorage.removeItem('_check'); return true; } catch (e) { return false; }
+    }
+
+    async function loadDiagnostics() {
+      const auditEntries = await Audit.list();
+      state.diagnostics = {
+        storageAvailable: isLocalStorageAvailable(),
+        cryptoAvailable: !!window.crypto && !!window.crypto.subtle,
+        sessionActive: !!Session.load(),
+        auditCount: auditEntries.length,
+        lastAudit: auditEntries.length ? auditEntries[0].recordedAt : 'none'
+      };
+    }
+
+    function renderDiagnosticsTab() {
+      const diag = state.diagnostics || {
+        storageAvailable: isLocalStorageAvailable(),
+        cryptoAvailable: !!window.crypto && !!window.crypto.subtle,
+        sessionActive: !!Session.load(),
+        auditCount: 0,
+        lastAudit: 'none'
+      };
+      return `
+    <div class="view-doc">
+      <h2>Diagnostics & Security Health</h2>
+      <div class="kv">
+        ${kvRow('Browser storage available', diag.storageAvailable ? 'Yes' : 'No')}
+        ${kvRow('Client crypto available', diag.cryptoAvailable ? 'Yes' : 'No')}
+        ${kvRow('Active session found', diag.sessionActive ? 'Yes' : 'No')}
+        ${kvRow('Audit entries recorded', diag.auditCount)}
+        ${kvRow('Last audit event', diag.lastAudit)}
+      </div>
+      <div class="hint">This diagnostics pane provides a lightweight health check for the client-side runtime and audit trail. In a deployed service, replace with server-side monitoring and centralized logs.</div>
+    </div>`;
+    }
+
+    function bindDashboard() {
+      const newBtn = document.getElementById('newScreeningBtn');
+      if (newBtn) newBtn.addEventListener('click', async () => {
+        const draft = await loadDraftIfAny();
+        if (draft && draft.form && Object.keys(draft.form).length) {
+          state.confirmModal = {
+            title: 'Resume draft?',
+            body: 'A saved draft was found from a previous session. Resume it, or start a new blank screening?',
+            confirmLabel: 'Resume draft', cancelLabel: 'Start new',
+            onConfirm: () => { state.form = draft.form; state.currentSection = draft.currentSection || 0; state.editingId = draft.editingId || null; state.view = 'form'; state.confirmModal = null; render(); },
+            onCancel: async () => { await clearDraft(); state.form = {}; state.currentSection = 0; state.editingId = null; state.view = 'form'; state.confirmModal = null; render(); }
+          };
+          render();
+        } else {
+          state.form = {}; state.currentSection = 0; state.editingId = null; state.view = 'form'; render();
+        }
+      });
+      document.querySelectorAll('.admin-tabs button').forEach(b => {
+        b.addEventListener('click', async () => {
+          state.adminTab = b.dataset.tab;
+          if (state.adminTab === 'users') { await loadStaffAccounts(); await loadPatientAccounts(); }
+          if (state.adminTab === 'messages') { await loadMessages(); }
+          if (state.adminTab === 'diagnostics') { await loadDiagnostics(); }
+          render();
+        });
+      });
+      const fSearch = document.getElementById('fSearch'); if (fSearch) fSearch.addEventListener('input', (e) => { state.filters.search = e.target.value; render(); });
+      const fFrom = document.getElementById('fFrom'); if (fFrom) fFrom.addEventListener('change', (e) => { state.filters.from = e.target.value; render(); });
+      const fTo = document.getElementById('fTo'); if (fTo) fTo.addEventListener('change', (e) => { state.filters.to = e.target.value; render(); });
+      const fDx = document.getElementById('fDx'); if (fDx) fDx.addEventListener('input', (e) => { state.filters.diagnosis = e.target.value; render(); });
+      const exBtn = document.getElementById('exportExcelBtn'); if (exBtn) exBtn.addEventListener('click', () => exportSubmissions('xlsx'));
+      const csvBtn = document.getElementById('exportCsvBtn'); if (csvBtn) csvBtn.addEventListener('click', () => exportSubmissions('csv'));
+      document.querySelectorAll('.viewBtn').forEach(b => b.addEventListener('click', () => { state.viewingRecord = state.submissions.find(s => s.id === b.dataset.id); state.view = 'viewRecord'; render(); }));
+      document.querySelectorAll('.editBtn').forEach(b => b.addEventListener('click', () => {
+        const rec = state.submissions.find(s => s.id === b.dataset.id);
+        state.form = JSON.parse(JSON.stringify(rec.form)); state.editingId = rec.id; state.currentSection = 0; state.view = 'form'; render();
+      }));
+      document.querySelectorAll('.pdfBtn').forEach(b => b.addEventListener('click', () => { const rec = state.submissions.find(s => s.id === b.dataset.id); generatePDF(rec); }));
+      document.querySelectorAll('.deleteBtn').forEach(b => b.addEventListener('click', () => {
+        state.confirmModal = {
+          title: 'Delete this record?', body: 'This permanently removes the submission from shared storage. This cannot be undone.',
+          confirmLabel: 'Delete', cancelLabel: 'Cancel', danger: true,
+          onConfirm: async () => {
+            await storageDelete(SECURITY_SETTINGS.submissionPrefix + b.dataset.id, true);
+            await loadSubmissions();
+            await Audit.record('record_deleted', { recordId: b.dataset.id });
+            state.confirmModal = null;
+            showToast('Record deleted.');
+          },
+          onCancel: () => { state.confirmModal = null; render(); }
+        };
+        render();
+      }));
+
+      const addStaffBtn = document.getElementById('addStaffBtn');
+      if (addStaffBtn) {
+        addStaffBtn.addEventListener('click', () => {
+          state.confirmModal = {
+            title: 'Add staff account', custom: 'addStaff',
+            body: '', confirmLabel: 'Create account', cancelLabel: 'Cancel',
+            onConfirm: async () => {
+              const uname = document.getElementById('newStaffUsername').value.trim();
+              const pass = document.getElementById('newStaffPassword').value.trim();
+              const name = document.getElementById('newStaffName').value.trim();
+              if (!uname || !pass || !name) { showToast('Please fill all staff fields.'); return; }
+              const existing = await findStaffAccount(uname);
+              if (existing) { showToast('That username already exists.'); return; }
+              const staffHash = await Security.hashText(pass);
+              await storageSet(SECURITY_SETTINGS.staffAccountPrefix + uname, JSON.stringify({ username: uname, passwordHash: staffHash, name, role: 'staff', status: 'active' }), true);
+              await loadStaffAccounts();
+              state.confirmModal = null; showToast('Staff account created.'); render();
+            },
+            onCancel: () => { state.confirmModal = null; render(); }
+          };
+          render();
+        });
+      }
+      document.querySelectorAll('.terminateStaffBtn').forEach(b => b.addEventListener('click', async () => { await terminateStaff(b.dataset.username); await loadStaffAccounts(); showToast('Staff account terminated.'); render(); }));
+      document.querySelectorAll('.reactivateStaffBtn').forEach(b => b.addEventListener('click', async () => { await reactivateStaff(b.dataset.username); await loadStaffAccounts(); showToast('Staff account reactivated.'); render(); }));
+      document.querySelectorAll('.approveStaffBtn').forEach(b => b.addEventListener('click', async () => { await reactivateStaff(b.dataset.username); await loadStaffAccounts(); await Audit.record('staff_signup_approved', { username: b.dataset.username }); showToast('Staff account approved.'); render(); }));
+      document.querySelectorAll('.rejectStaffBtn').forEach(b => b.addEventListener('click', async () => { await storageDelete(SECURITY_SETTINGS.staffAccountPrefix + b.dataset.username, true); await loadStaffAccounts(); await Audit.record('staff_signup_rejected', { username: b.dataset.username }); showToast('Staff request rejected and removed.'); render(); }));
+      document.querySelectorAll('.terminatePatientBtn').forEach(b => b.addEventListener('click', async () => { await terminatePatientAccount(b.dataset.pid); await loadPatientAccounts(); showToast('Patient participation terminated.'); render(); }));
+      document.querySelectorAll('.reactivatePatientBtn').forEach(b => b.addEventListener('click', async () => { await reactivatePatientAccount(b.dataset.pid); await loadPatientAccounts(); showToast('Patient participation reactivated.'); render(); }));
+    }
+
+    function renderConfirmModal() {
+      const m = state.confirmModal;
+      const customBody = m.custom === 'addStaff' ? `
+    <div class="field"><label>Username</label><input id="newStaffUsername" type="text" placeholder="e.g. staff2"></div>
+    <div class="field"><label>Temporary Password</label><input id="newStaffPassword" type="text" placeholder="e.g. temp1234"></div>
+    <div class="field"><label>Full Name</label><input id="newStaffName" type="text" placeholder="e.g. Dr. Priya Sharma"></div>
+  ` : `<p>${escapeHtml(m.body)}</p>`;
+      return `<div class="modal-overlay"><div class="modal">
+    <h3>${escapeHtml(m.title)}</h3>${customBody}
+    <div class="actions">
+      <button class="btn ${m.danger ? 'btn-danger' : 'btn-primary'}" id="modalConfirm">${escapeHtml(m.confirmLabel)}</button>
+      <button class="btn btn-secondary" id="modalCancel">${escapeHtml(m.cancelLabel)}</button>
+    </div>
+  </div></div>`;
+    }
+    function bindConfirmModal() {
+      const mc = document.getElementById('modalConfirm'); if (mc && state.confirmModal && state.confirmModal.onConfirm) mc.addEventListener('click', state.confirmModal.onConfirm);
+      const mcc = document.getElementById('modalCancel'); if (mcc && state.confirmModal && state.confirmModal.onCancel) mcc.addEventListener('click', state.confirmModal.onCancel);
+    }
+
+    /* ---------------- Export ---------------- */
+    function flattenRecord(s) {
+      const f = s.form;
+      const row = {
+        'Patient ID': s.patientId, 'Submission Date': s.createdAt, 'Study Site': f.studySite,
+        'Patient Name': f.patientName, 'Age': f.age, 'UHID': f.uhid, 'Phone': f.phone, 'Residence': f.residence,
+        'Gravida': f.gravida, 'Parity': f.parity, 'Abortion/Miscarriage': f.abortion, 'Living Children': f.livingChildren,
+        'Comorbidities': (function(){ const list = ['DM', 'HTN', 'CLD', 'OTHER'].filter(k => getDeep(f, 'comorbidities.' + k)).join(', '); const other = getDeep(f, 'comorbidities.otherText'); return list + (other ? ' (' + other + ')' : ''); })(),
+        'OPD Place': f.opdPlace, 'Referral Indication': f.referralIndication, 'Diagnosis at Admission': f.diagnosisAdmission, 'SOFA Score': f.sofaScore,
+        'Final Diagnosis': getDeep(f, 'maternalOutcome.finalDiagnosis'), 'Obstetric Outcome': getDeep(f, 'obstetricOutcome.value'),
+        'Fetal Outcome': getDeep(f, 'fetalOutcome.outcome'), 'Fetal Weight': getDeep(f, 'fetalOutcome.weight'),
+        'Researcher': getDeep(f, 'consent.researcherName'), 'Consent Date': getDeep(f, 'consent.date'), 'Signature': getDeep(f, 'consent.signature')
+      };
+      BIOMARKER_ROWS.forEach(r => {
+        BIOMARKER_TIMEPOINTS.forEach(tp => {
+          row[r.label + ' — ' + tp.label] = getDeep(f, 'biomarker.' + r.key + '.' + tp.key);
+        });
+      });
+      return row;
+    }
+    function exportSubmissions(type) {
+      const rows = filteredSubmissions().map(flattenRecord);
+      if (rows.length === 0) { showToast('No records to export.'); return; }
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Submissions');
+      const filename = 'PE_Biomarker_Submissions_' + todayISO() + (type === 'csv' ? '.csv' : '.xlsx');
+      if (type === 'csv') { XLSX.writeFile(wb, filename, { bookType: 'csv' }); } else { XLSX.writeFile(wb, filename); }
+      showToast('Exported ' + rows.length + ' record(s).');
+    }
+
+    /* ---------------- PDF ---------------- */
+    async function fetchQrDataUrl(text) {
+      try {
+        const url = 'https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=' + encodeURIComponent(text);
+        const res = await fetch(url); const blob = await res.blob();
+        return await new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(blob); });
+      } catch (e) { return null; }
+    }
+    async function generatePDF(rec) {
+      showToast('Generating PDF…');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+      const f = rec.form; let y = 40;
+      doc.setFillColor(11, 95, 165); doc.rect(0, 0, 595, 60, 'F');
+      doc.setTextColor(255, 255, 255); doc.setFontSize(14); doc.text('KGMU — Pre-Eclampsia Biomarker Registry', 40, 28);
+      doc.setFontSize(9); doc.text('Case Report Form — sFlt-1 / PlGF Study', 40, 44);
+      doc.setTextColor(20, 30, 40); y = 80;
+      doc.setFontSize(10);
+      const titleLines = doc.splitTextToSize(STUDY_TITLE, 515);
+      doc.text(titleLines, 40, y); y += titleLines.length * 12 + 10;
+
+      doc.setDrawColor(215, 227, 238); doc.line(40, y, 555, y); y += 16;
+      doc.setFontSize(11); doc.setFont(undefined, 'bold'); doc.text('Patient Information', 40, y); doc.setFont(undefined, 'normal'); y += 16;
+      const patientFields = [
+        ['Patient ID', rec.patientId], ['Study Site', f.studySite], ['Patient Name', f.patientName], ['Age', f.age],
+        ['UHID', f.uhid], ['Phone', f.phone], ['Residence', f.residence], ['Gravida', f.gravida], ['Parity', f.parity],
+        ['Abortion/Miscarriage', f.abortion], ['Living Children', f.livingChildren],
+        ['Comorbidities', ['DM', 'HTN', 'CLD', 'OTHER'].filter(k => getDeep(f, 'comorbidities.' + k)).join(', ')],
+        ['OPD Place', f.opdPlace], ['Diagnosis at Admission', f.diagnosisAdmission], ['SOFA Score', f.sofaScore]
+      ];
+      doc.setFontSize(9);
+      patientFields.forEach(([k, v]) => {
+        if (y > 760) { doc.addPage(); y = 40; }
+        doc.setFont(undefined, 'bold'); doc.text(String(k) + ':', 40, y); doc.setFont(undefined, 'normal');
+        const lines = doc.splitTextToSize(String(v || '—'), 380); doc.text(lines, 170, y); y += lines.length * 11 + 3;
+      });
+
+      y += 6; if (y > 740) { doc.addPage(); y = 40; }
+      doc.setFont(undefined, 'bold'); doc.setFontSize(11); doc.text('Biomarker & Organ Dysfunction Monitoring', 40, y); doc.setFont(undefined, 'normal'); doc.setFontSize(8.5); y += 14;
+      BIOMARKER_ROWS.forEach(r => {
+        const vals = BIOMARKER_TIMEPOINTS.map(tp => tp.label + ': ' + (getDeep(f, 'biomarker.' + r.key + '.' + tp.key) || '—')).join('   |   ');
+        if (y > 770) { doc.addPage(); y = 40; }
+        doc.setFont(undefined, 'bold'); doc.text(r.label, 40, y); doc.setFont(undefined, 'normal'); y += 10;
+        const lines = doc.splitTextToSize(vals, 515); doc.text(lines, 40, y); y += lines.length * 10 + 6;
+      });
+
+      y += 6; if (y > 740) { doc.addPage(); y = 40; }
+      doc.setFont(undefined, 'bold'); doc.setFontSize(11); doc.text('Complications', 40, y); doc.setFont(undefined, 'normal'); doc.setFontSize(8.5); y += 14;
+      Object.entries(COMPLICATIONS).forEach(([catKey, cat]) => {
+        const checked = cat.items.filter(item => getDeep(f, 'complications.' + catKey + '.' + itemKey(item)));
+        if (checked.length) {
+          if (y > 770) { doc.addPage(); y = 40; }
+          doc.setFont(undefined, 'bold'); doc.text(cat.label + ':', 40, y); doc.setFont(undefined, 'normal');
+          const lines = doc.splitTextToSize(checked.join(', '), 400); doc.text(lines, 170, y); y += lines.length * 10 + 4;
+        }
+      });
+
+      y += 6; if (y > 740) { doc.addPage(); y = 40; }
+      doc.setFont(undefined, 'bold'); doc.setFontSize(11); doc.text('ANC, Delivery & Outcomes', 40, y); doc.setFont(undefined, 'normal'); doc.setFontSize(9); y += 14;
+      const outcomeFields = [
+        ['ANC Visits', f.ancVisits], ['Booked/Unbooked', f.bookedStatus], ['Place of Delivery', f.deliveryPlace],
+        ['Delivery (weeks)', f.deliveryWeeks], ['Delivery Indication', f.deliveryIndication],
+        ['Hospital Stay - Pre KGMU (days)', f.stayPreKGMU], ['Hospital Stay - In KGMU Ward (days)', f.stayInWard],
+        ['Hospital Stay - In ICU (days)', f.stayInICU], ['Total Hospital Stay (days)', f.stayTotal],
+        ['Gestation at Admission to QMH', f.gestationAtAdmission],
+        ['Final Diagnosis (Maternal Outcome)', getDeep(f, 'maternalOutcome.finalDiagnosis')],
+        ['Obstetric Outcome', getDeep(f, 'obstetricOutcome.value')],
+        ['Fetal Outcome', getDeep(f, 'fetalOutcome.outcome')], ['Fetal Weight', getDeep(f, 'fetalOutcome.weight')],
+      ];
+      if (getDeep(f, 'maternalOutcome.finalDiagnosis') === 'Death') {
+        outcomeFields.push(['Immediate Cause', getDeep(f, 'mortality.immediate')]);
+        outcomeFields.push(['Antecedent Cause', getDeep(f, 'mortality.antecedent')]);
+        outcomeFields.push(['Underlying Cause', getDeep(f, 'mortality.underlying')]);
+      }
+      outcomeFields.forEach(([k, v]) => {
+        if (y > 770) { doc.addPage(); y = 40; }
+        doc.setFont(undefined, 'bold'); doc.text(String(k) + ':', 40, y); doc.setFont(undefined, 'normal');
+        const lines = doc.splitTextToSize(String(v || '—'), 380); doc.text(lines, 230, y); y += lines.length * 11 + 3;
+      });
+
+      y += 10; if (y > 720) { doc.addPage(); y = 40; }
+      doc.setDrawColor(215, 227, 238); doc.line(40, y, 555, y); y += 18;
+      doc.setFont(undefined, 'bold'); doc.setFontSize(10); doc.text('Consent & Sign-off', 40, y); doc.setFont(undefined, 'normal'); y += 14;
+      doc.text('Digital Signature: ' + (getDeep(f, 'consent.signature') || '—'), 40, y); y += 14;
+      doc.text('Date: ' + (getDeep(f, 'consent.date') || '—'), 40, y); y += 14;
+      doc.text('Researcher Name: ' + (getDeep(f, 'consent.researcherName') || '—'), 40, y); y += 14;
+      doc.setFontSize(8); doc.setTextColor(120, 130, 140);
+      doc.text('Generated: ' + new Date().toLocaleString(), 40, y + 14);
+
+      const qrPayload = JSON.stringify({ uhid: f.uhid || '', patientId: rec.patientId });
+      const qr = await fetchQrDataUrl(qrPayload);
+      if (qr) {
+        try {
+          doc.addImage(qr, 'PNG', 470, y - 40, 80, 80);
+          doc.setFontSize(7); doc.setTextColor(120, 130, 140);
+          doc.text('Scan to open Patient Portal', 470, y + 44, { maxWidth: 80 });
+        } catch (e) { }
+      }
+
+      doc.save(rec.patientId + '_' + (rec.createdAt || '').slice(0, 10) + '.pdf');
+      showToast('PDF generated: ' + rec.patientId + '.pdf');
+    }
+    function itemKey(label) { return label.replace(/[^a-zA-Z0-9]/g, ''); }
+
+    /* ---------------- Form shell ---------------- */
+    function renderFormShell() {
+      const pct = Math.round(((state.currentSection) / (SECTIONS.length - 1)) * 100);
+      return `
+  <div class="main">
+    <button class="back-link" id="backToDash">← Back to dashboard</button>
+    <div class="form-shell">
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="section-nav">
+        ${SECTIONS.map((s, i) => `<button data-idx="${i}" class="${i === state.currentSection ? 'active' : ''} ${i < state.currentSection ? 'done' : ''}">${i + 1}. ${s}</button>`).join('')}
+      </div>
+      <div class="form-body" id="sectionBody">${renderSection(state.currentSection)}</div>
+      <div class="form-footer">
+        <span class="autosave-note" id="autosaveNote">Draft auto-saves as you type</span>
+        <div style="display:flex;gap:10px;">
+          ${state.currentSection > 0 ? `<button class="btn btn-secondary" id="prevBtn">← Previous</button>` : ''}
+          ${state.currentSection < SECTIONS.length - 1 ? `<button class="btn btn-primary" id="nextBtn">Next →</button>` : `<button class="btn btn-primary" id="submitBtn">Submit Form</button>`}
+        </div>
+      </div>
+    </div>
+  </div>`;
+    }
+
+    function field(cfg) {
+      const val = getDeep(state.form, cfg.name, '');
+      const label = `<label class="${cfg.required ? 'req' : ''}">${escapeHtml(cfg.label)}</label>`;
+      if (cfg.type === 'textarea') {
+        return `<div class="field">${label}<textarea name="${cfg.name}" rows="2">${escapeHtml(val)}</textarea></div>`;
+      }
+      return `<div class="field">${label}<input name="${cfg.name}" type="${cfg.type || 'text'}" value="${escapeHtml(val)}" ${cfg.min !== undefined ? 'min="' + cfg.min + '"' : ''}></div>`;
+    }
+
+    function renderSection(idx) {
+      if (idx === 0) return renderPatientInfo();
+      if (idx === 1) return renderInclusionCriteria();
+      if (idx === 2) return renderBiomarkers();
+      if (idx === 3) return renderComplications();
+      if (idx === 4) return renderAncDelivery();
+      if (idx === 5) return renderOutcomes();
+      if (idx === 6) return renderConsent();
+      return '';
+    }
+
+    function renderPatientInfo() {
+      return `
+  <h2>Patient Information</h2>
+  <div class="section-sub">Patient ID is generated automatically on submit. Hospital Number (UHID) must be unique.</div>
+  <div class="grid-2">
+    ${field({ name: 'studySite', label: 'Study Site' })}
+    ${field({ name: 'patientName', label: 'Patient Name', required: true })}
+  </div>
+  <div class="grid-3">
+    ${field({ name: 'age', label: 'Age', type: 'number', min: 0, required: true })}
+    ${field({ name: 'uhid', label: 'Patient UHID', required: true })}
+    ${field({ name: 'phone', label: 'Phone Number', type: 'tel' })}
+  </div>
+  ${field({ name: 'residence', label: 'Place of residence', type: 'textarea' })}
+  <div class="grid-3">
+    ${field({ name: 'gravida', label: 'Gravida', type: 'number', min: 0 })}
+    ${field({ name: 'parity', label: 'Parity', type: 'number', min: 0 })}
+    ${field({ name: 'abortion', label: 'Abortion / Miscarriage', type: 'number', min: 0 })}
+  </div>
+  ${field({ name: 'livingChildren', label: 'Living children', type: 'number', min: 0 })}
+  <fieldset>
+    <legend>Comorbidities</legend>
+    <div class="check-grid">
+      ${['DM', 'HTN', 'CLD', 'OTHER'].map(c => `<label class="check-row"><input type="checkbox" name="comorbidities.${c}" ${getDeep(state.form, 'comorbidities.' + c) ? 'checked' : ''}> ${c}</label>`).join('')}
+    </div>
+    ${field({ name: 'comorbidities.otherText', label: 'If OTHER, specify' })}
+  </fieldset>
+  ${field({ name: 'opdPlace', label: 'Place of OPD Visit (KGMU / Others)' })}
+  ${field({ name: 'referralIndication', label: 'Indication of referral to KGMC (if applicable)', type: 'textarea' })}
+  ${field({ name: 'diagnosisAdmission', label: 'Diagnosis at admission to CCM/QMH', type: 'textarea' })}
+  ${field({ name: 'sofaScore', label: 'SOFA Score at Admission', type: 'number', min: 0 })}
+  `;
+    }
+
+    function renderInclusionCriteria() {
+      return `
+  <h2>Pre-Eclampsia Inclusion Criteria Qualified</h2>
+  <div class="section-sub">Hypertension (systolic BP ≥140 mmHg or diastolic BP ≥90 mmHg, on two occasions ≥4h apart, after 20 weeks gestation) with new-onset proteinuria (≥300mg/24hr or protein/creatinine ratio ≥0.3). In the absence of proteinuria, hypertension with any feature below also qualifies. Tick features present at each follow-up point.</div>
+  <div class="table-scroll">
+    <table class="timepoint-table">
+      <thead><tr><th>Feature</th>${INCLUSION_TIMEPOINTS.map(tp => `<th>${tp.label}</th>`).join('')}</tr></thead>
+      <tbody>
+        ${INCLUSION_FEATURES.map((feat, i) => `
+          <tr><td>${i + 1}. ${escapeHtml(feat)}</td>
+          ${INCLUSION_TIMEPOINTS.map(tp => `<td><input type="checkbox" name="inclusion.f${i}.${tp.key}" ${getDeep(state.form, 'inclusion.f' + i + '.' + tp.key) ? 'checked' : ''}></td>`).join('')}
+          </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+    }
+
+    function renderBiomarkers() {
+      return `
+  <h2>Biomarker &amp; Organ Dysfunction Monitoring</h2>
+  <div class="section-sub">Record values/findings at each follow-up point.</div>
+  <div class="table-scroll">
+    <table class="timepoint-table">
+      <thead><tr><th>Parameter</th>${BIOMARKER_TIMEPOINTS.map(tp => `<th>${tp.label}</th>`).join('')}</tr></thead>
+      <tbody>
+        ${BIOMARKER_ROWS.map(r => `
+          <tr><td>${escapeHtml(r.label)}</td>
+          ${BIOMARKER_TIMEPOINTS.map(tp => `<td><input type="text" name="biomarker.${r.key}.${tp.key}" value="${escapeHtml(getDeep(state.form, 'biomarker.' + r.key + '.' + tp.key))}"></td>`).join('')}
+          </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+    }
+
+    function renderComplications() {
+      return `
+  <h2>Complications</h2>
+  <div class="section-sub">Select all that apply, by category.</div>
+  ${Object.entries(COMPLICATIONS).map(([catKey, cat]) => `
+    <fieldset>
+      <legend>${escapeHtml(cat.label)}</legend>
+      <div class="check-grid">
+        ${cat.items.map(item => `<label class="check-row"><input type="checkbox" name="complications.${catKey}.${itemKey(item)}" ${getDeep(state.form, 'complications.' + catKey + '.' + itemKey(item)) ? 'checked' : ''}> ${escapeHtml(item)}</label>`).join('')}
+      </div>
+    </fieldset>`).join('')}
+  `;
+    }
+
+    function renderAncDelivery() {
+      const f = state.form;
+      return `
+  <h2>ANC &amp; Delivery Details</h2>
+  <div class="grid-2">
+    ${field({ name: 'ancVisits', label: 'Number of ANC visits', type: 'number', min: 0 })}
+    <div class="field"><label>Booked / Unbooked</label>
+      <select name="bookedStatus"><option value="">Select…</option>
+        <option ${f.bookedStatus === 'Booked' ? 'selected' : ''}>Booked</option>
+        <option ${f.bookedStatus === 'Unbooked' ? 'selected' : ''}>Unbooked</option>
+      </select></div>
+  </div>
+  <div class="field"><label>Place of delivery (QMH / other GH / PH / Home)</label>
+    <select name="deliveryPlace"><option value="">Select…</option>
+      ${['QMH', 'Other GH', 'PH', 'Home'].map(o => `<option ${f.deliveryPlace === o ? 'selected' : ''}>${o}</option>`).join('')}
+    </select></div>
+  <fieldset><legend>Delivery date (weeks)</legend>
+    ${DELIVERY_WEEK_OPTS.map(o => `<label class="radio-row"><input type="radio" name="deliveryWeeks" value="${o}" ${f.deliveryWeeks === o ? 'checked' : ''}> ${o}</label>`).join('')}
+  </fieldset>
+  ${field({ name: 'deliveryIndication', label: 'Indication' })}
+  <fieldset><legend>Duration of hospital stay (days)</legend>
+    <div class="grid-3">
+      ${field({ name: 'stayPreKGMU', label: 'Pre KGMU (days)', type: 'number', min: 0 })}
+      ${field({ name: 'stayInWard', label: 'In the KGMU ward (days)', type: 'number', min: 0 })}
+      ${field({ name: 'stayInICU', label: 'In ICU (days)', type: 'number', min: 0 })}
+    </div>
+    ${field({ name: 'stayTotal', label: 'Total duration of hospital stay', type: 'number', min: 0 })}
+  </fieldset>
+  <fieldset><legend>Gestation at the time of admission to QMH</legend>
+    ${GESTATION_ADMISSION_OPTS.map(o => `<label class="radio-row"><input type="radio" name="gestationAtAdmission" value="${o}" ${f.gestationAtAdmission === o ? 'checked' : ''}> ${o}</label>`).join('')}
+  </fieldset>
+  `;
+    }
+
+    function renderOutcomes() {
+      const f = state.form;
+      const isDeath = getDeep(f, 'maternalOutcome.finalDiagnosis') === 'Death';
+      return `
+  <h2>Maternal, Obstetric &amp; Fetal Outcomes</h2>
+  <fieldset><legend>Maternal Outcome — Final diagnosis</legend>
+    ${FINAL_DIAGNOSIS_OPTS.map(o => `<label class="radio-row"><input type="radio" name="maternalOutcome.finalDiagnosis" value="${o}" ${getDeep(f, 'maternalOutcome.finalDiagnosis') === o ? 'checked' : ''}> ${o}</label>`).join('')}
+  </fieldset>
+  ${isDeath ? `
+  <div class="conditional-box">
+    <strong>Cause of Maternal Mortality</strong>
+    ${field({ name: 'mortality.immediate', label: 'Immediate cause' })}
+    ${field({ name: 'mortality.antecedent', label: 'Antecedent cause' })}
+    ${field({ name: 'mortality.underlying', label: 'Underlying Cause' })}
+  </div>` : ''}
+  <fieldset><legend>Obstetric Outcome</legend>
+    ${OBSTETRIC_OUTCOME_OPTS.map(o => `<label class="radio-row"><input type="radio" name="obstetricOutcome.value" value="${o}" ${getDeep(f, 'obstetricOutcome.value') === o ? 'checked' : ''}> ${o}</label>`).join('')}
+  </fieldset>
+  <fieldset><legend>Fetal Outcome</legend>
+    ${field({ name: 'fetalOutcome.weight', label: 'Weight (kg)', type: 'number' })}
+    ${FETAL_OUTCOME_OPTS.map(o => `<label class="radio-row"><input type="radio" name="fetalOutcome.outcome" value="${o}" ${getDeep(f, 'fetalOutcome.outcome') === o ? 'checked' : ''}> ${o}</label>`).join('')}
+  </fieldset>
+  `;
+    }
+
+    function renderConsent() {
+      return `
+  <h2>Consent &amp; Sign-off</h2>
+  <div class="section-sub">Type your name below as a digital signature to confirm the accuracy of this Case Report Form.</div>
+  <div class="signature-box">
+    <input type="text" name="consent.signature" placeholder="Type full name to sign" value="${escapeHtml(getDeep(state.form, 'consent.signature'))}" style="width:100%;">
+  </div>
+  <div class="grid-2" style="margin-top:16px;">
+    ${field({ name: 'consent.date', label: 'Date', type: 'date' })}
+    ${field({ name: 'consent.researcherName', label: 'Researcher Name', required: true })}
+  </div>
+  `;
+    }
+
+    function bindForm() {
+      const _backToDash = document.getElementById('backToDash'); if (_backToDash) _backToDash.addEventListener('click', () => { state.view = 'dashboard'; render(); });
+      document.querySelectorAll('.section-nav button').forEach(b => { b.addEventListener('click', () => { state.currentSection = parseInt(b.dataset.idx, 10); render(); }); });
+      const body = document.getElementById('sectionBody');
+      body.addEventListener('input', onFormInput);
+      body.addEventListener('change', onFormInput);
+      // pre-fill default date on consent
+      if (state.currentSection === 6 && !getDeep(state.form, 'consent.date')) {
+        setDeep(state.form, 'consent.date', todayISO());
+        const dEl = body.querySelector('input[name="consent.date"]'); if (dEl) dEl.value = todayISO();
+      }
+      const prevBtn = document.getElementById('prevBtn'); if (prevBtn) prevBtn.addEventListener('click', () => { state.currentSection--; render(); });
+      const nextBtn = document.getElementById('nextBtn'); if (nextBtn) nextBtn.addEventListener('click', () => {
+        const errs = validateSection(state.currentSection);
+        if (errs.length) { showToast(errs[0]); return; }
+        state.currentSection++; render();
+      });
+      const submitBtn = document.getElementById('submitBtn'); if (submitBtn) submitBtn.addEventListener('click', handleSubmit);
+    }
+    function onFormInput(e) {
+      const t = e.target; if (!t.name) return;
+      const val = t.type === 'checkbox' ? t.checked : t.value;
+      setDeep(state.form, t.name, val);
+      scheduleAutosave();
+      if (t.name === 'maternalOutcome.finalDiagnosis') { render(); }
+    }
+
+    async function handleSubmit() {
+      const errs = validateSection(6);
+      if (errs.length) { showToast(errs[0]); return; }
+      const dup = await checkDuplicateUHID();
+      if (dup) { showToast('This Hospital Number (UHID) already has a record. Please edit the existing entry instead.'); return; }
+
+      let rec, isNew = false;
+      if (state.editingId) {
+        rec = state.submissions.find(s => s.id === state.editingId);
+        rec.form = JSON.parse(JSON.stringify(state.form));
+        rec.updatedAt = new Date().toISOString();
+      } else {
+        isNew = true;
+        const patientId = await nextPatientId();
+        rec = { id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), patientId, form: JSON.parse(JSON.stringify(state.form)), createdAt: new Date().toISOString() };
+      }
+      await storageSet(SECURITY_SETTINGS.submissionPrefix + rec.id, JSON.stringify(rec), true);
+      await Audit.record('record_saved', { patientId: rec.patientId, recordId: rec.id, created: isNew, updated: !isNew });
+      await clearDraft();
+      await loadSubmissions();
+
+      let acc = null, msg = null;
+      if (isNew) {
+        acc = await createPatientAccount(rec);
+        msg = await sendEnrollmentMessage(rec, acc);
+      }
+
+      // Auto-refresh the master Excel export every time a form is submitted
+      exportSubmissions('xlsx');
+
+      showToast('Saved. Generating PDF for ' + rec.patientId + '…');
+      await generatePDF(rec);
+
+      state.view = 'dashboard'; state.form = {}; state.editingId = null; state.currentSection = 0;
+      render();
+
+      if (isNew && msg) {
+        state.enrollmentModal = { rec, acc, msg };
+        render();
+      }
+    }
+    function renderEnrollmentModal() {
+      const { rec, acc, msg } = state.enrollmentModal;
+      return `<div class="modal-overlay"><div class="modal" style="max-width:480px;">
+    <h3>✅ Patient enrolled — ${escapeHtml(rec.patientId)}</h3>
+    <p>An enrollment notification has been queued for the patient. This prototype has no live SMS/WhatsApp gateway connected, so the message is simulated below rather than actually delivered.</p>
+    <div class="otp-banner" style="color:var(--text);border-color:var(--border);background:var(--surface-2);">${escapeHtml(msg.text)}</div>
+    <div class="credential-box">Patient Portal login issued — User ID: <code>${escapeHtml(acc.userId)}</code>, Password: <code>${escapeHtml(acc.initialPassword || 'sent separately')}</code>. The patient can also verify by UHID/mobile + OTP, or by scanning the QR code on their CRF PDF.</div>
+    <div class="actions">
+      <button class="btn btn-primary" id="enrollModalClose">Got it</button>
+    </div>
+  </div></div>`;
+    }
+    function bindEnrollmentModal() {
+      const _enrollModalClose = document.getElementById('enrollModalClose'); if (_enrollModalClose) _enrollModalClose.addEventListener('click', () => { state.enrollmentModal = null; render(); });
+    }
+
+    /* ---------------- View record (full detail, printable) ---------------- */
+    function kvRow(k, v) { return `<div><span class="k">${escapeHtml(k)}</span>${escapeHtml(v === '' || v === undefined || v === null ? '—' : v)}</div>`; }
+
+    function renderViewRecord() {
+      const s = state.viewingRecord; if (!s) return '<div class="main">Record not found.</div>';
+      const f = s.form;
+      const comorb = ['DM', 'HTN', 'CLD', 'OTHER'].filter(c => getDeep(f, 'comorbidities.' + c));
+
+      const inclusionRows = INCLUSION_FEATURES.map((feat, i) => {
+        const cells = INCLUSION_TIMEPOINTS.map(tp => `<td style="text-align:center;">${getDeep(f, 'inclusion.f' + i + '.' + tp.key) ? '✓' : ''}</td>`).join('');
+        return `<tr><td>${i + 1}. ${escapeHtml(feat)}</td>${cells}</tr>`;
+      }).join('');
+
+      const biomarkerRows = BIOMARKER_ROWS.map(r => {
+        const cells = BIOMARKER_TIMEPOINTS.map(tp => `<td style="text-align:center;">${escapeHtml(getDeep(f, 'biomarker.' + r.key + '.' + tp.key) || '—')}</td>`).join('');
+        return `<tr><td>${escapeHtml(r.label)}</td>${cells}</tr>`;
+      }).join('');
+
+      const complicationsHtml = Object.entries(COMPLICATIONS).map(([catKey, cat]) => {
+        const checked = cat.items.filter(item => getDeep(f, 'complications.' + catKey + '.' + itemKey(item)));
+        return `<div style="margin-bottom:8px;"><strong>${escapeHtml(cat.label)}:</strong> ${checked.length ? escapeHtml(checked.join(', ')) : '<span style="color:var(--muted)">None recorded</span>'}</div>`;
+      }).join('');
+
+      const isDeath = getDeep(f, 'maternalOutcome.finalDiagnosis') === 'Death';
+
+      return `
+  <div class="main">
+    <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <button class="back-link" id="backToDash2">← Back to dashboard</button>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-secondary" id="printBtn">🖨 Print</button>
+        <button class="btn btn-primary" id="viewPdfBtn">⬇ Download PDF</button>
+      </div>
+    </div>
+    <div class="view-doc printable">
+      <div class="print-header">
+        <div><strong>KGMU — Pre-Eclampsia Biomarker Registry</strong><br><span style="font-size:11.5px;color:var(--muted);">${escapeHtml(STUDY_TITLE)}</span></div>
+      </div>
+      <h2>${escapeHtml(s.patientId)} — ${escapeHtml(f.patientName || '')}</h2>
+
+      <h3>1. Patient Information</h3>
+      <div class="kv">
+        ${kvRow('Study Site', f.studySite)}
+        ${kvRow('Patient Name', f.patientName)}
+        ${kvRow('Age', f.age)}
+        ${kvRow('UHID', f.uhid)}
+        ${kvRow('Phone', f.phone)}
+        ${kvRow('Residence', f.residence)}
+        ${kvRow('Gravida', f.gravida)}
+        ${kvRow('Parity', f.parity)}
+        ${kvRow('Abortion / Miscarriage', f.abortion)}
+        ${kvRow('Living Children', f.livingChildren)}
+        ${kvRow('Comorbidities', comorb.join(', ') + (getDeep(f, 'comorbidities.otherText') ? ' (' + f.comorbidities.otherText + ')' : ''))}
+        ${kvRow('OPD Place', f.opdPlace)}
+        ${kvRow('Referral Indication', f.referralIndication)}
+        ${kvRow('Diagnosis at Admission', f.diagnosisAdmission)}
+        ${kvRow('SOFA Score', f.sofaScore)}
+        ${kvRow('Recorded', new Date(s.createdAt).toLocaleString())}
+      </div>
+
+      <h3>2. Pre-Eclampsia Inclusion Criteria Qualified</h3>
+      <table><thead><tr><th style="text-align:left;">Feature</th>${INCLUSION_TIMEPOINTS.map(tp => `<th>${tp.label}</th>`).join('')}</tr></thead>
+      <tbody>${inclusionRows}</tbody></table>
+
+      <h3>3. Biomarker &amp; Organ Dysfunction Monitoring</h3>
+      <table><thead><tr><th style="text-align:left;">Parameter</th>${BIOMARKER_TIMEPOINTS.map(tp => `<th>${tp.label}</th>`).join('')}</tr></thead>
+      <tbody>${biomarkerRows}</tbody></table>
+
+      <h3>4. Complications</h3>
+      ${complicationsHtml}
+
+      <h3>5. ANC, Delivery &amp; Hospital Stay</h3>
+      <div class="kv">
+        ${kvRow('Number of ANC visits', f.ancVisits)}
+        ${kvRow('Booked / Unbooked', f.bookedStatus)}
+        ${kvRow('Place of Delivery', f.deliveryPlace)}
+        ${kvRow('Delivery (weeks)', f.deliveryWeeks)}
+        ${kvRow('Delivery Indication', f.deliveryIndication)}
+        ${kvRow('Hospital Stay — Pre KGMU (days)', f.stayPreKGMU)}
+        ${kvRow('Hospital Stay — In KGMU Ward (days)', f.stayInWard)}
+        ${kvRow('Hospital Stay — In ICU (days)', f.stayInICU)}
+        ${kvRow('Total Duration of Hospital Stay', f.stayTotal)}
+        ${kvRow('Gestation at Admission to QMH', f.gestationAtAdmission)}
+      </div>
+
+      <h3>6. Maternal, Obstetric &amp; Fetal Outcomes</h3>
+      <div class="kv">
+        ${kvRow('Final Diagnosis (Maternal Outcome)', getDeep(f, 'maternalOutcome.finalDiagnosis'))}
+        ${isDeath ? kvRow('Immediate Cause', getDeep(f, 'mortality.immediate')) : ''}
+        ${isDeath ? kvRow('Antecedent Cause', getDeep(f, 'mortality.antecedent')) : ''}
+        ${isDeath ? kvRow('Underlying Cause', getDeep(f, 'mortality.underlying')) : ''}
+        ${kvRow('Obstetric Outcome', getDeep(f, 'obstetricOutcome.value'))}
+        ${kvRow('Fetal Weight', getDeep(f, 'fetalOutcome.weight'))}
+        ${kvRow('Fetal Outcome', getDeep(f, 'fetalOutcome.outcome'))}
+      </div>
+
+      <h3>7. Consent &amp; Sign-off</h3>
+      <div class="kv">
+        ${kvRow('Digital Signature', getDeep(f, 'consent.signature'))}
+        ${kvRow('Date', getDeep(f, 'consent.date'))}
+        ${kvRow('Researcher Name', getDeep(f, 'consent.researcherName'))}
+      </div>
+
+      <div class="qr-box no-print" style="margin-top:20px;color:var(--muted);font-size:12px;">Full CRF with QR code and signature block is included in the downloaded PDF.</div>
+    </div>
+  </div>`;
+    }
+    function bindViewRecord() {
+      const _backToDash2 = document.getElementById('backToDash2'); if (_backToDash2) _backToDash2.addEventListener('click', () => { state.view = 'dashboard'; render(); });
+      const _viewPdfBtn = document.getElementById('viewPdfBtn'); if (_viewPdfBtn) _viewPdfBtn.addEventListener('click', () => generatePDF(state.viewingRecord));
+      const _printBtn = document.getElementById('printBtn'); if (_printBtn) _printBtn.addEventListener('click', () => window.print());
+    }
+
+    /* ---------------- User Profile ---------------- */
+    function renderProfile() {
+          return `
+      <div style="max-width: 600px; margin: 30px auto; padding: 0 20px;">
+        <h2 style="color: var(--primary-dark); margin-bottom: 24px;">My Profile</h2>
+        ${state.profileError ? `<div class="error-msg" style="margin-bottom: 16px;">${escapeHtml(state.profileError)}</div>` : ''}
+        ${state.profileSuccess ? `<div style="background: var(--success-light); color: var(--success); padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; border-left: 3px solid var(--success);">${escapeHtml(state.profileSuccess)}</div>` : ''}
+    
+        <div class="form-shell" style="padding: 24px;">
+          <form id="profileForm">
+            <div class="field" style="margin-bottom: 16px;">
+              <label style="display: block; font-weight: 600; margin-bottom: 6px;">Full Name</label>
+              <input id="profileName" type="text" value="${escapeHtml(state.user.name)}" style="width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: var(--surface); color: var(--text);" required>
+            </div>
+        
+            <div class="field" style="margin-bottom: 16px;">
+              <label style="display: block; font-weight: 600; margin-bottom: 6px;">Username</label>
+              <input id="profileUsername" type="text" value="${escapeHtml(state.user.username)}" style="width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: var(--surface-2); color: var(--muted);" disabled>
+              <p style="font-size: 12px; color: var(--muted); margin-top: 4px;">Username cannot be changed</p>
+            </div>
+        
+            <div class="field" style="margin-bottom: 16px;">
+              <label style="display: block; font-weight: 600; margin-bottom: 6px;">Change Password</label>
+              <input id="profilePassword" type="password" placeholder="Leave blank to keep current password" style="width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: var(--surface); color: var(--text);">
+              <p style="font-size: 12px; color: var(--muted); margin-top: 4px;">Minimum 6 characters</p>
+            </div>
+        
+            <div style="display: flex; gap: 10px; margin-top: 24px;">
+              <button type="submit" class="btn btn-primary" style="flex: 1;">Save Changes</button>
+              <button type="button" id="cancelProfileBtn" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>`;
+        }
+    
+        function bindProfile() {
+          const form = document.getElementById('profileForm');
+          const cancelBtn = document.getElementById('cancelProfileBtn');
+      
+          if (cancelBtn) {
+              cancelBtn.addEventListener('click', () => { state.view = 'dashboard'; state.profileError = ''; state.profileSuccess = ''; render(); });
+          }
+      
+          if (form) {
+              form.addEventListener('submit', async (e) => {
+              e.preventDefault();
+              const newName = document.getElementById('profileName').value.trim();
+              const newPassword = document.getElementById('profilePassword').value;
+          
+              if (!newName) { state.profileError = 'Name cannot be empty.'; render(); return; }
+              if (newPassword && newPassword.length < 6) { state.profileError = 'Password must be at least 6 characters.'; render(); return; }
+          
+              // Update user object
+              state.user.name = newName;
+              if (newPassword) {
+                state.user.password = newPassword;
+              }
+          
+              // Save to storage
+              const accountKey = SECURITY_SETTINGS.staffAccountPrefix + state.user.username;
+              await storageSet(accountKey, JSON.stringify(state.user), true);
+          
+              state.profileError = '';
+              state.profileSuccess = 'Profile updated successfully!';
+              render();
+          
+              setTimeout(() => {
+                state.profileSuccess = '';
+                state.view = 'dashboard';
+                render();
+              }, 1500);
+            });
+          }
+        }
+
+    /* ---------------- Patient portal: gate / OTP / confirm ---------------- */
+    let scanStream = null, scanRAF = null;
+    function stopScanner() {
+      if (scanRAF) cancelAnimationFrame(scanRAF);
+      scanRAF = null;
+      if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+      state.patientAuth.scanning = false;
+    }
+
+    function renderPatientGate() {
+      const pa = state.patientAuth;
+      return `
+  <div class="login-wrap">
+    <div class="login-card" style="max-width:440px;">
+      <button class="back-link" id="backToRoleSelect" type="button">← Back</button>
+      <div class="brand"><div class="logo">Rx</div><div><div>Patient Portal</div><small>Verify your identity to continue</small></div></div>
+      <h1>Enrollment Verification</h1>
+      <p class="sub">Scan the QR code on your enrollment card, or verify manually.</p>
+      ${pa.error ? `<div class="error-msg">${escapeHtml(pa.error)}</div>` : ''}
+
+      ${pa.scanning ? `
+        <div class="scan-video-wrap"><video id="scanVideo" autoplay playsinline muted></video><div class="scan-frame"></div></div>
+        <canvas id="scanCanvas" style="display:none;"></canvas>
+        <button class="btn btn-secondary" id="cancelScanBtn" type="button" style="width:100%;margin-bottom:14px;">Cancel scan</button>
+      ` : `
+        <button class="btn btn-secondary" id="startScanBtn" type="button" style="width:100%;margin-bottom:16px;">📷 Scan QR / Barcode</button>
+      `}
+
+      <div class="method-toggle">
+        <button type="button" data-method="otp" class="${pa.method === 'otp' ? 'active' : ''}">UHID / Mobile + OTP</button>
+        <button type="button" data-method="password" class="${pa.method === 'password' ? 'active' : ''}">User ID + Password</button>
+      </div>
+
+      ${pa.method === 'otp' ? `
+        <form id="otpSendForm">
+          <div class="field"><label>Hospital UHID or Mobile Number</label><input id="paIdentifier" type="text" value="${escapeHtml(pa.identifier)}" placeholder="e.g. SFLT-0001 or 9876543210" required></div>
+          <button class="btn btn-primary" type="submit">Send OTP</button>
+        </form>
+      ` : `
+        <form id="pwLoginForm">
+          <div class="field"><label>Patient User ID</label><input id="paUserId" type="text" value="${escapeHtml(pa.userId)}" placeholder="e.g. SFLT-0001" required></div>
+          <div class="field"><label>Password</label><input id="paPassword" type="password" required></div>
+          <button class="btn btn-primary" type="submit">Sign in</button>
+        </form>
+      `}
+      <div class="hint">Demo prototype: OTPs are simulated on-screen (no real SMS/WhatsApp gateway is connected). Your User ID and password are issued automatically the first time your CRF is submitted, and shown here for demo purposes only.</div>
+    </div>
+  </div>`;
+    }
+    function bindPatientGate() {
+      const _backToRoleSelect = document.getElementById('backToRoleSelect'); if (_backToRoleSelect) _backToRoleSelect.addEventListener('click', () => { stopScanner(); state.view = 'login'; render(); });
+      document.querySelectorAll('.method-toggle button').forEach(b => { b.addEventListener('click', () => { state.patientAuth.method = b.dataset.method; state.patientAuth.error = ''; render(); }); });
+      const startBtn = document.getElementById('startScanBtn');
+      if (startBtn) {
+        startBtn.addEventListener('click', async () => {
+          state.patientAuth.scanning = true; state.patientAuth.error = ''; render();
+          try {
+            scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            const video = document.getElementById('scanVideo');
+            video.srcObject = scanStream;
+            const canvas = document.getElementById('scanCanvas');
+            const ctx = canvas.getContext('2d');
+            const tick = () => {
+              if (!scanStream) return;
+              if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = window.jsQR ? jsQR(img.data, img.width, img.height) : null;
+                if (code && code.data) {
+                  let identifier = code.data;
+                  try { const parsed = JSON.parse(code.data); identifier = parsed.uhid || parsed.patientId || code.data; } catch (e) { }
+                  stopScanner();
+                  state.patientAuth.identifier = identifier; state.patientAuth.method = 'otp';
+                  showToast('QR code scanned — identity pre-filled.');
+                  return;
+                }
+              }
+              scanRAF = requestAnimationFrame(tick);
+            };
+            scanRAF = requestAnimationFrame(tick);
+          } catch (e) {
+            state.patientAuth.error = 'Camera access was denied or is unavailable. You can verify manually below instead.';
+            state.patientAuth.scanning = false; render();
+          }
+        });
+      }
+      const cancelBtn = document.getElementById('cancelScanBtn');
+      if (cancelBtn) cancelBtn.addEventListener('click', () => { stopScanner(); render(); });
+
+      const otpForm = document.getElementById('otpSendForm');
+      if (otpForm) {
+        otpForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const identifier = document.getElementById('paIdentifier').value.trim();
+          const acc = await findPatientAccountByLookup(identifier);
+          const rateKey = `patient-otp:${identifier}`;
+          if (!Security.canAttempt(rateKey, SECURITY_SETTINGS.maxOtpRequests, SECURITY_SETTINGS.otpLockoutMs)) {
+            state.patientAuth.error = 'Too many OTP requests. Please try again later.'; render(); return;
+          }
+          Security.recordAttempt(rateKey, SECURITY_SETTINGS.otpLockoutMs);
+          if (!acc) { await Audit.record('patient_otp_failure', { identifier, reason: 'not_found' }); state.patientAuth.error = 'No enrollment found matching that UHID or mobile number.'; render(); return; }
+          if (acc.status === 'terminated') { await Audit.record('patient_otp_failure', { identifier, reason: 'terminated' }); state.patientAuth.error = 'Your patient portal access has been suspended by the research administrator. Please contact the study team.'; render(); return; }
+          const otp = randomCode(6, true);
+          state.patientAuth.sentOtp = otp; state.patientAuth.identifier = identifier; state.patientAuth.matchedAccount = acc; state.patientAuth.error = '';
+          state.view = 'patientForm'; await Audit.record('patient_otp_sent', { identifier, patientId: acc.patientId }); render();
+        });
+      }
+      const pwForm = document.getElementById('pwLoginForm');
+      if (pwForm) {
+        pwForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const userId = document.getElementById('paUserId').value.trim();
+          const password = document.getElementById('paPassword').value;
+          const acc = await findPatientAccountByLookup(userId);
+          const suppliedHash = await Security.hashText(password);
+          const passwordValid = acc && acc.userId === userId && (acc.passwordHash === suppliedHash || acc.password === password);
+          if (!passwordValid) { state.patientAuth.error = 'Incorrect User ID or password.'; render(); return; }
+          if (acc.status === 'terminated') { state.patientAuth.error = 'Your patient portal access has been suspended by the research administrator. Please contact the study team.'; render(); return; }
+          if (!acc.passwordHash && acc.password) {
+            acc.passwordHash = suppliedHash;
+            delete acc.password;
+            await storageSet(SECURITY_SETTINGS.patientAccountPrefix + acc.patientId, JSON.stringify(acc), true);
+          }
+          await loadSubmissions();
+          state.patientAccount = acc; state.patientRecord = state.submissions.find(s => s.patientId === acc.patientId) || null;
+          state.view = 'patientConfirm'; render();
+        });
+      }
+    }
+
+    function renderPatientForm() {
+      const pa = state.patientAuth;
+      return `
+  <div class="login-wrap">
+    <div class="login-card">
+      <button class="back-link" id="backToGate" type="button">← Back</button>
+      <div class="brand"><div class="logo">Rx</div><div><div>Patient Portal</div><small>Enter the one-time code</small></div></div>
+      <h1>Verify OTP</h1>
+      ${pa.error ? `<div class="error-msg">${escapeHtml(pa.error)}</div>` : ''}
+      <div class="otp-banner">Demo OTP (no SMS/WhatsApp gateway connected): <strong style="font-size:16px;letter-spacing:2px;">${escapeHtml(pa.sentOtp)}</strong><br>In production this code would be sent by SMS to the mobile number on file.</div>
+      <form id="otpVerifyForm">
+        <div class="field"><label>Enter 6-digit OTP</label><input id="otpInput" type="text" maxlength="6" placeholder="••••••" required></div>
+        <button class="btn btn-primary" type="submit">Verify &amp; Continue</button>
+      </form>
+    </div>
+  </div>`;
+    }
+    function bindPatientForm() {
+      const _backToGate = document.getElementById('backToGate'); if (_backToGate) _backToGate.addEventListener('click', () => { state.view = 'patientGate'; render(); });
+      document.getElementById('otpVerifyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('otpInput').value.trim();
+        if (entered !== state.patientAuth.sentOtp) { await Audit.record('patient_otp_failure', { identifier: state.patientAuth.identifier, reason: 'invalid_otp' }); state.patientAuth.error = 'Incorrect OTP. Please try again.'; render(); return; }
+        await loadSubmissions();
+        const acc = state.patientAuth.matchedAccount;
+        state.patientAccount = acc;
+        state.patientRecord = state.submissions.find(s => s.patientId === acc.patientId) || null;
+        state.patientAuth.error = '';
+        await Audit.record('patient_otp_success', { patientId: acc.patientId });
+        state.view = 'patientConfirm'; render();
+      });
+    }
+
+    function renderPatientConfirm() {
+      const rec = state.patientRecord, acc = state.patientAccount;
+      const name = rec ? rec.form.patientName : (acc ? acc.name : 'Patient');
+      return `
+  <div class="login-wrap">
+    <div class="login-card" style="max-width:460px;text-align:center;">
+      <div style="font-size:44px;">✅</div>
+      <h1 style="margin-top:6px;">You are enrolled in this research study</h1>
+      <p class="sub">${escapeHtml(STUDY_TITLE)}</p>
+      <div class="kv" style="text-align:left;margin-top:10px;">
+        <div><span class="k">Patient</span>${escapeHtml(name || '—')}</div>
+        <div><span class="k">Patient ID</span>${escapeHtml(rec ? rec.patientId : (acc ? acc.patientId : '—'))}</div>
+        <div><span class="k">Enrolled on</span>${rec ? new Date(rec.createdAt).toLocaleDateString() : '—'}</div>
+        <div><span class="k">Researcher</span>${escapeHtml(rec ? getDeep(rec.form, 'consent.researcherName') : '—')}</div>
+      </div>
+      <div class="credential-box" style="text-align:left;">Thank you for participating. Your data is recorded securely for this study and used only for research purposes as explained by the study team at enrollment.</div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        ${rec ? `<button class="btn btn-secondary" id="patientDownloadBtn" style="flex:1;">⬇ Download my CRF</button>` : ''}
+        <button class="btn btn-primary" id="patientLogoutBtn" style="flex:1;">Log out</button>
+      </div>
+    </div>
+  </div>`;
+    }
+    function bindPatientConfirm() {
+      const dl = document.getElementById('patientDownloadBtn');
+      if (dl) dl.addEventListener('click', () => generatePDF(state.patientRecord));
+      const _patientLogoutBtn = document.getElementById('patientLogoutBtn'); if (_patientLogoutBtn) _patientLogoutBtn.addEventListener('click', () => {
+        state.patientRecord = null; state.patientAccount = null; state.patientAuth = { method: 'otp', identifier: '', otp: '', sentOtp: '', userId: '', password: '', error: '', scanning: false };
+        state.view = 'login'; render();
+      });
+    }
+
+    /* ---------------- boot ---------------- */
+    async function boot() {
+      await seedAccountsIfNeeded();
+      const session = Session.load();
+      if (session && session.user) {
+        state.session = session;
+        const fullAccount = await findStaffAccount(session.user.username);
+        state.user = fullAccount || session.user;
+        state.view = 'dashboard';
+        await loadSubmissions();
+        if (state.user.role === 'admin') {
+          await loadStaffAccounts();
+          await loadPatientAccounts();
+          await loadMessages();
+        }
+      }
+      render();
+    }
+    boot();
+  </script>
+
+  <script>
+    // Register service worker and handle install prompt
+    (function(){
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').then(reg => {
+          console.log('Service worker registered:', reg);
+          if (reg && reg.addEventListener) {
+            reg.addEventListener('updatefound', () => {
+              const newWorker = reg.installing;
+              if (newWorker) {
+                newWorker.addEventListener('statechange', () => {
+                  if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                    if (typeof showToast === 'function') showToast('A new version is available. Refresh to update.');
+                  }
+                });
+              }
+            });
+          }
+        }).catch(err => console.error('SW registration failed', err));
+      }
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('pwaInstallBtn');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.style.display = 'inline-block';
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          try {
+            const choice = await deferredPrompt.userChoice;
+            if (choice && choice.outcome) {
+              if (typeof showToast === 'function') showToast('Install ' + (choice.outcome === 'accepted' ? 'accepted' : 'dismissed'));
+            }
+          } catch (e) {
+            console.warn('Install prompt error', e);
+          }
+          installBtn.style.display = 'none';
+          deferredPrompt = null;
+        });
+      }
+      // Show update modal when a new SW is waiting
+      navigator && navigator.serviceWorker && navigator.serviceWorker.addEventListener && navigator.serviceWorker.addEventListener('controllerchange', () => {
+        // controller changed — a new service worker has taken control
+      });
+
+      // expose a helper for update flow triggered from registration
+      window.__showPwaUpdate = function(){
+        const m = document.getElementById('pwaModal');
+        const r = document.getElementById('pwaReloadBtn');
+        const d = document.getElementById('pwaDismissBtn');
+        if (!m) return;
+        m.style.display = 'flex';
+        r.onclick = () => { location.reload(true); };
+        d.onclick = () => { m.style.display = 'none'; };
+      };
+    })();
+  </script>
+
+</body>
+
+</html>
