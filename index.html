@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KGMU AKI Research Suite</title>
+<title>KGMU| AKI Research Suite</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -417,6 +417,30 @@
   }
   .modal-actions .modal-confirm:hover{box-shadow:0 4px 16px rgba(21,43,41,.3);transform:translateY(-1px);}
 
+  /* toast notifications (replaces blocking alert() popups) */
+  #toastStack{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+    z-index:4000;display:flex;flex-direction:column;gap:10px;align-items:center;
+    width:min(420px,92vw);pointer-events:none;
+  }
+  .toast{
+    pointer-events:auto;
+    width:100%;
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    box-shadow:var(--shadow-lg);
+    padding:13px 16px;font-size:13.5px;line-height:1.5;color:var(--ink);
+    display:flex;align-items:flex-start;gap:10px;
+    animation:toastIn .22s ease;
+  }
+  .toast::before{content:'';flex-shrink:0;width:8px;height:8px;border-radius:50%;margin-top:5px;}
+  .toast.info::before{background:var(--teal);}
+  .toast.error::before{background:var(--pulse);}
+  .toast.success::before{background:var(--teal);}
+  .toast.closing{animation:toastOut .18s ease forwards;}
+  @keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.97);}to{opacity:1;transform:none;}}
+  @keyframes toastOut{from{opacity:1;}to{opacity:0;transform:translateY(6px);}}
+  @media (max-width:560px){#toastStack{bottom:14px;width:94vw;}}
+
   /* PIN change panel */
   #pinChangeOverlay{
     display:none;position:fixed;inset:0;z-index:3000;
@@ -491,6 +515,8 @@
 </head>
 <body>
 
+<div id="toastStack" aria-live="polite"></div>
+
 <!-- ========== CONFIRMATION MODAL ========== -->
 <div class="modal-overlay" id="confirmModal">
   <div class="modal">
@@ -513,17 +539,17 @@
 <div id="pinChangeOverlay">
   <div class="modal">
     <div class="modal-header">
-      <h3>Change Staff PIN</h3>
+      <h3>Change password</h3>
       <button class="modal-close" id="pinChangeClose">&times;</button>
     </div>
     <div class="modal-body">
-      <div class="field"><label>Current PIN</label><input type="password" id="pinOld" placeholder="Enter current PIN"></div>
-      <div class="field"><label>New PIN</label><input type="password" id="pinNew" placeholder="Enter new PIN (min 4 characters)"></div>
-      <div class="field"><label>Confirm new PIN</label><input type="password" id="pinNew2" placeholder="Re-enter new PIN"></div>
+      <div class="field"><label>Current password</label><input type="password" id="pinOld" placeholder="Enter current password" autocomplete="current-password"></div>
+      <div class="field"><label>New password</label><input type="password" id="pinNew" placeholder="Enter new password (min 8 characters)" autocomplete="new-password"></div>
+      <div class="field"><label>Confirm new password</label><input type="password" id="pinNew2" placeholder="Re-enter new password" autocomplete="new-password"></div>
     </div>
     <div class="modal-actions">
       <button class="modal-cancel" id="pinChangeCancel">Cancel</button>
-      <button class="modal-confirm" id="pinChangeSave">Save new PIN</button>
+      <button class="modal-confirm" id="pinChangeSave">Save new password</button>
     </div>
   </div>
 </div>
@@ -560,20 +586,36 @@
         </select>
       </div>
 
-      <!-- STAFF PANEL -->
-      <div id="staffFields">
-        <p class="gate-sub">Enter your name and staff PIN to continue.</p>
+      <!-- STAFF: SIGN IN -->
+      <div id="staffSignIn">
+        <p class="gate-sub">Log in with your staff username and password.</p>
         <div class="field">
-          <label>Your name</label>
-          <input type="text" id="gateName" placeholder="e.g. Dr. Anjali Sharma">
+          <label>Username</label>
+          <input type="text" id="gateUsername" placeholder="e.g. asharma" autocomplete="username">
         </div>
         <div class="field">
-          <label>Staff PIN</label>
-          <input type="password" id="gatePin" placeholder="Enter your assigned PIN" autocomplete="off">
+          <label>Password</label>
+          <input type="password" id="gatePassword" placeholder="Enter your password" autocomplete="current-password">
         </div>
         <button class="btn-primary" style="width:100%;" id="gateEnterBtn">Continue to workspace</button>
-        <div class="gate-note">The staff PIN authenticates access. This is a demo system &mdash; in production, use proper backend authentication.</div>
+        <div style="margin-top:12px;font-size:12.5px;">
+          <a id="gotoStaffSignUp" style="color:var(--teal);cursor:pointer;text-decoration:underline;">New staff member? Create account</a>
+        </div>
       </div>
+
+      <!-- STAFF: SIGN UP -->
+      <div id="staffSignUp" style="display:none;">
+        <p class="gate-sub">Create your staff account for the role selected above.</p>
+        <div class="field"><label>Your name</label><input type="text" id="gsuName" placeholder="e.g. Dr. Anjali Sharma"></div>
+        <div class="field"><label>Choose a username</label><input type="text" id="gsuUsername" placeholder="e.g. asharma" autocomplete="username"></div>
+        <div class="field"><label>Create password</label><input type="password" id="gsuPassword" placeholder="min. 8 characters" autocomplete="new-password"></div>
+        <div class="field"><label>Confirm password</label><input type="password" id="gsuPassword2" autocomplete="new-password"></div>
+        <button class="btn-primary" style="width:100%;" id="gsuCreateBtn">Create account &amp; continue</button>
+        <div style="margin-top:12px;font-size:12.5px;">
+          <a id="backToSignInFromStaffSignUp" style="color:var(--teal);cursor:pointer;text-decoration:underline;">Already have an account? Log in</a>
+        </div>
+      </div>
+      <div class="gate-note" id="staffSecurityNote">Staff passwords are protected with a salted, 100,000-iteration hash before being stored. This is still a self-service demo system, not institutional identity management &mdash; please don't reuse a sensitive password here.</div>
 
       <!-- PATIENT: SIGN IN -->
       <div id="patientSignIn" style="display:none;">
@@ -656,7 +698,7 @@
   </div>
   <div class="topbar-actions">
     <div id="topbarUser" style="font-size:12px;text-align:right;opacity:.9;line-height:1.4;"></div>
-    <button class="btn-change-pin" id="changePinBtn">Change PIN</button>
+    <button class="btn-change-pin" id="changePinBtn">Change password</button>
     <button class="btn-logout" id="staffLogoutBtn">Log out</button>
   </div>
 </div>
@@ -1210,25 +1252,45 @@
 </div>
 
 <script>
-/* ---------- localStorage-backed storage API ---------- */
+/* ---------- storage API ----------
+   BUG FIX: this used to unconditionally overwrite window.storage with a localStorage-only
+   mock, silently discarding the real shared/persistent storage API this app relies on.
+   That meant "shared" data (patient records, accounts, schedules) was never actually
+   shared across users/devices as the UI claimed \u2014 each browser only ever saw its own data.
+   Now we only install the fallback if a real window.storage isn't already present, and the
+   fallback itself correctly separates personal vs shared data and namespaces by prefix. */
 const KGMU_PREFIX = 'kgmuAki::';
-window.storage = {
-  async set(key, value){
-    try{ localStorage.setItem(KGMU_PREFIX + key, value); return true; }catch(e){ return false; }
-  },
-  async get(key){
-    const v = localStorage.getItem(KGMU_PREFIX + key);
-    return v === null ? null : {value: v};
-  },
-  async list(prefix){
-    const keys = [];
-    for(let i = 0; i < localStorage.length; i++){
-      const k = localStorage.key(i);
-      if(k && k.startsWith(KGMU_PREFIX + prefix)) keys.push(k.slice(KGMU_PREFIX.length));
+if(!window.storage){
+  console.warn('KGMU AKI Suite: no shared storage host API detected \u2014 falling back to this browser\u2019s local storage. Data will NOT be shared across devices or users.');
+  window.storage = {
+    async set(key, value, shared){
+      try{
+        localStorage.setItem(KGMU_PREFIX + (shared ? 'shared::' : 'local::') + key, value);
+        return {key, value, shared: !!shared};
+      }catch(e){ return null; }
+    },
+    async get(key, shared){
+      const v = localStorage.getItem(KGMU_PREFIX + (shared ? 'shared::' : 'local::') + key);
+      return v === null ? null : {key, value: v, shared: !!shared};
+    },
+    async delete(key, shared){
+      try{
+        localStorage.removeItem(KGMU_PREFIX + (shared ? 'shared::' : 'local::') + key);
+        return {key, deleted:true, shared: !!shared};
+      }catch(e){ return null; }
+    },
+    async list(prefix, shared){
+      const keys = [];
+      const scan = KGMU_PREFIX + (shared ? 'shared::' : 'local::') + (prefix || '');
+      const stripLen = (KGMU_PREFIX + (shared ? 'shared::' : 'local::')).length;
+      for(let i = 0; i < localStorage.length; i++){
+        const k = localStorage.key(i);
+        if(k && k.startsWith(scan)) keys.push(k.slice(stripLen));
+      }
+      return {keys, prefix, shared: !!shared};
     }
-    return {keys};
-  }
-};
+  };
+}
 
 /* ---------- shared KGMU logo (single copy, wired to every <img alt="KGMU logo">) ---------- */
 const KGMU_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAABaCAYAAAARg3zAAABAO0lEQVR42u2ddXhU19bGf/ucM5qJKxESCO7uUNqipRSoULt1996638qty6270BbqhVIoRQoUd3dJQhLiLuPnnP39MQPF297vu+2lX9bzhITkzMyRd6+91rtMcJKJlDIe2AXE/4nngBAGoIV/FoBJWVkFX3y2jIkXDOS9t2dz1viBvPzMd1xz0yh++mkFfft3pLSoGlVTaGzwMeTUrsTGRVJcVE6r1s2x2VQcDgdgACogkVIgBIDyR19mFdBWCFF1MuFDo0l+twgh2LI5h727y5lw7qDwbxV8HsmUjxYx9qy+rF6cR7++nSjMreCjd+Zjtwka6iSb1+2jZatMNq/JJTEuiV27V+HXfWhyK8uWbKNH7zRuvfMchArxcbFYrGoY4BIQTTf/V0RpugUnEvOw/y1bspn77ngfn89LeXE9rzz1HR6P/+CxES4LEU4LUkJCdATeei+xiQ62bM5l7ZpChAIN9T6SUiLJbp/Inl37WblsJyNG9GHZoi0MGNyRjKxkamrc/O3s5zn/rGf48YeVYSA3gbkJ0P+eQXHwp8ZGNzO+W8KSnzcipc6G1flMeudnPv3gJ7r3ykaTULy/+uCtdDgdWFWVwtxKpAzi9XpRFcGZZ/YhZ28FwUCQxjofcfHRZLZJY+aMtaSlJZOUFEFleS0rft5MpMtBYX4VmrDTuUsWLz31HZXltbz2r2/57pvF6MHAMc+1SZpMjqPs4tB3nYZ6D1HRUbz7xmwmfzCfjKw4OnROJyE+kjPG9mbaV8sYMKgjqS0SmDdjAznt99OnX3ti41wMPKUzN139PnHxGl16ZjNn3hrOPLsve/IKUBQToRlERllxRCSzY1sB9z16Dls3FRAXG8cjz1xMemYcrz4/neKiWhb+tJ5Lrh7C5EnzmTtrE163j+TkeFq2SUZVFRIS4ppMkSPNwSan8Mj3N7j8/Be44trhfP7JEtq2zeT620/HYtX4cfp6nnz4W3weLz37t6R5iySmvL+UFtnxvDvlVrKyU/H7faxcsZuEuEgyWyZTWVGLza6iBw00TcHjDpDcLA7T1Fm+dAcjRvdi/qw1vPLMHCrqarn97nG8/+ZsBg3pzrrVu/jup3v54K0FvPPKLC6//nQmTOzDvbd+xKkjOtGzd1s6d22LxaI2OYVNGvoXMQyDVSt2MeXjeZxxZj969GzPO6/M5fRR3fhh+louv/507vr7G3Tu1BaLzeSV925l9YotDBvdg/MuGILFaiU3r4zZM9eTl1dBRVENpaUN1NU3ovt0/MEAiqJiURVsTjt2h42UJBdZbZMozqundYdUXp90A3owgKqpmGaA1GbJzF+4jG+/XExdbQNDT+/Brm0F5OxsQXmJm2492nHjVa+TmdWcux4YT+++bU5mPdWkof+3GlpKEyEgGAyyeWMOF45/kcGndGPbtt3c8+BE3n1tNlffMJrvvllC0f56fH4Pb753I349SOcuLdm0PpeF87awfPEucvaWUt8QINJuISklhrS0GOJSXLiinMREOIhw2QGob3DT4Daor/NSXVZDUUENVZUNNPgbiYqOoHV2GgNOacupI7rRokU85dVVlBfX88CdnxAVaWfCuYNYvGAnp47qxLU3jeHav73JquW59OifypXXDqFtuyySkuP/rx7rSamh/x8C2jx42csWb+HlF7/kiWeu4fEHvmDQ0K7ExdmY+uVShg7rxrzZa3jjvZtZvHAbbdumoZvw4/TVfD91A8VFlSSmRNKzd2t69G1B126taZ4ZT1yiC1ekDfErm59Ex93op7Kijvy8SjZv2sfa5btZv2YvVRVummfFMeasPowa1x2BIODXqaqq4/lnvubHBc+wZWMet9/wLlOm3kNichTXXPw8F1w6jCGndSE62oWqKmF+vAnQf1lASylB6AgsLJy/mhsvf5vrbxpL207J2OwOHrjzI264aTyvvzSNT6fexc5deQw9tQfLl+zkvdfnsnzZTlITYzhtRFdOH9uDPv1aEp8Q87tu4y8u3LGdudKSctau2stPM9czf+4Oqms8nHJaW668bhhZrVIJBH20aJnKOWMeZcSoXtx+z7n4/D7OOf0pklJiKKso48W3rqZ9h1b/28d7UgL6ZGQj4qWUlfLflNLScvnphz/IvXsK5TkjH5ejBz0gr77kSVlZWSPvuf092SLxIvnyc19Ln88rZ05dJUf0f1imRlwqzxjyiPz4/XmyuKhKSmmG380If5mHfP1vxQh/N2Vhfpn84K0f5YgB98vUiIvkmKEPyzkzV8uykir5yktfyIqKCimlKdes2CU7pt8gb73yFbltU640jICUUpemDB58r39DKsPKo0n+OwHtlz6fW86fs1amui6STz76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";
@@ -1241,10 +1303,44 @@ if(document.readyState !== 'loading'){
 }
 
 /* ---------- helpers ---------- */
-async function hashPassword(password){
+/* SECURITY UPGRADE: previously passwords were hashed with a single unsalted SHA-256 pass,
+   which is fast to brute-force/rainbow-table if the shared data store is ever read directly.
+   This now uses PBKDF2 with a random per-account salt and 100,000 iterations. Pass an
+   existing saltHex (as a hex string) to verify against a stored account, or omit it to
+   generate a new salt when creating/resetting an account. */
+/* legacy verifier, kept only so accounts created before the salted-hash upgrade
+   still work on their next login instead of being silently locked out */
+async function legacyHashPassword(password){
   const encoded = new TextEncoder().encode(password);
   const buffer = await crypto.subtle.digest('SHA-256', encoded);
   return Array.from(new Uint8Array(buffer)).map(b=> b.toString(16).padStart(2,'0')).join('');
+}
+async function derivePasswordHash(password, saltHex){
+  const enc = new TextEncoder();
+  let salt;
+  if(saltHex){
+    salt = new Uint8Array(saltHex.match(/.{2}/g).map(b=>parseInt(b,16)));
+  } else {
+    salt = crypto.getRandomValues(new Uint8Array(16));
+  }
+  const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), {name:'PBKDF2'}, false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt, iterations:100000, hash:'SHA-256'}, keyMaterial, 256);
+  const hash = Array.from(new Uint8Array(bits)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  const salt_hex = Array.from(salt).map(b=>b.toString(16).padStart(2,'0')).join('');
+  return {hash, salt: salt_hex};
+}
+/* ---------- toast notifications (non-blocking replacement for alert()) ---------- */
+function toast(message, kind){
+  const stack = document.getElementById('toastStack');
+  if(!stack){ /* fallback, should never happen */ alert(message); return; }
+  const t = document.createElement('div');
+  t.className = 'toast ' + (kind || 'info');
+  t.textContent = message;
+  stack.appendChild(t);
+  setTimeout(()=>{
+    t.classList.add('closing');
+    setTimeout(()=> t.remove(), 200);
+  }, 4200);
 }
 function sanitize(str){
   return String(str).replace(/[<>&"']/g, c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1545,7 +1641,7 @@ document.getElementById('symptomSaveBtn').onclick = async ()=>{
     setTimeout(()=> msg.classList.remove('show'), 2500);
     if(!flagged){ clearFields(form); }
   }catch(e){
-    alert('Could not save right now, please try again.');
+    toast('Could not save right now, please try again.', 'error');
   } finally {
     btn.disabled = false;
   }
@@ -1638,7 +1734,7 @@ async function saveForm(formId, prefix, msgId, bannerId){
     setTimeout(()=> msg.classList.remove('show'), 2500);
     clearFields(form);
   }catch(e){
-    alert('Could not save right now, please try again.');
+    toast('Could not save right now, please try again.', 'error');
   } finally {
     if(btn) btn.disabled = false;
   }
@@ -1713,7 +1809,7 @@ function downloadBlob(blob, filename){
 }
 
 document.getElementById('dataExportCsvBtn').onclick = ()=>{
-  if(lastLoadedRecords.length===0){ alert('No data loaded to export.'); return; }
+  if(lastLoadedRecords.length===0){ toast('No data loaded to export.', 'error'); return; }
   const aoa = recordsToAOA(lastLoadedRecords);
   /* fixed: previously joined rows with the literal text "\n" instead of a real newline,
      so the CSV came out as one unbroken line */
@@ -1722,7 +1818,7 @@ document.getElementById('dataExportCsvBtn').onclick = ()=>{
 };
 
 document.getElementById('dataExportExcelBtn').onclick = ()=>{
-  if(lastLoadedRecords.length===0){ alert('No data loaded to export.'); return; }
+  if(lastLoadedRecords.length===0){ toast('No data loaded to export.', 'error'); return; }
   const aoa = recordsToAOA(lastLoadedRecords);
   const wb = XLSX.utils.book_new();
   const ws = XLSX.utils.aoa_to_sheet(aoa);
@@ -1731,7 +1827,7 @@ document.getElementById('dataExportExcelBtn').onclick = ()=>{
 };
 
 document.getElementById('dataExportPdfBtn').onclick = ()=>{
-  if(lastLoadedRecords.length===0){ alert('No data loaded to export.'); return; }
+  if(lastLoadedRecords.length===0){ toast('No data loaded to export.', 'error'); return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({orientation:'landscape'});
   const aoa = recordsToAOA(lastLoadedRecords);
@@ -1742,7 +1838,7 @@ document.getElementById('dataExportPdfBtn').onclick = ()=>{
 };
 
 document.getElementById('dataPrintBtn').onclick = ()=>{
-  if(lastLoadedRecords.length===0){ alert('No data loaded to print.'); return; }
+  if(lastLoadedRecords.length===0){ toast('No data loaded to print.', 'error'); return; }
   const aoa = recordsToAOA(lastLoadedRecords);
   const w = window.open('', '_blank');
   const tableHtml = `<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-family:sans-serif;font-size:11px;">
@@ -1774,7 +1870,7 @@ document.getElementById('dataExportAllBtn').onclick = async ()=>{
     }
     XLSX.writeFile(wb, 'KGMU-AKI-Research-AllStudies.xlsx');
   }catch(e){
-    alert('Could not build the workbook, please try again.');
+    toast('Could not build the workbook, please try again.', 'error');
   }finally{
     btn.textContent = originalText;
     btn.disabled = false;
@@ -1887,8 +1983,8 @@ document.getElementById('schedAddBtn').onclick = async ()=>{
   const date = document.getElementById('schedDate').value;
   const module = document.getElementById('schedModule').value;
   const notes = document.getElementById('schedNotes').value;
-  if(!uhid){ alert('Enter and load a patient UHID first.'); return; }
-  if(!date){ alert('Pick a date due.'); return; }
+  if(!uhid){ toast('Enter and load a patient UHID first.', 'error'); return; }
+  if(!date){ toast('Pick a date due.', 'error'); return; }
   try{
     let sched = [];
     try{
@@ -1902,49 +1998,115 @@ document.getElementById('schedAddBtn').onclick = async ()=>{
     document.getElementById('schedDate').value = '';
     await loadSchedule(uhid);
   }catch(e){
-    alert('Could not save the schedule item, please try again.');
+    toast('Could not save the schedule item, please try again.', 'error');
   }
 };
 
+/* ---------- staff accounts (username + salted, iterated password hash) ---------- */
+async function getStaffAccount(username){
+  try{
+    const r = await window.storage.get('staffAccount:'+username, true);
+    return r ? JSON.parse(r.value) : null;
+  }catch(e){ return null; }
+}
+async function saveStaffAccount(acct){
+  return window.storage.set('staffAccount:'+acct.username, JSON.stringify(acct), true);
+}
+function normUsername(v){
+  return (v||'').trim().toLowerCase();
+}
+
 /* ---------- login gate: role toggle ---------- */
 function showGatePanel(which){
-  document.getElementById('staffFields').style.display = which==='staff' ? 'block':'none';
+  document.getElementById('staffSignIn').style.display = which==='staffSignIn' ? 'block':'none';
+  document.getElementById('staffSignUp').style.display = which==='staffSignUp' ? 'block':'none';
   document.getElementById('patientSignIn').style.display = which==='signin' ? 'block':'none';
   document.getElementById('patientSignUp').style.display = which==='signup' ? 'block':'none';
   document.getElementById('patientForgot').style.display = which==='forgot' ? 'block':'none';
-  document.getElementById('patientSecurityNote').style.display = (which==='staff') ? 'none':'block';
+  document.getElementById('staffSecurityNote').style.display = (which==='staffSignIn'||which==='staffSignUp') ? 'block':'none';
+  document.getElementById('patientSecurityNote').style.display = (which==='signin'||which==='signup'||which==='forgot') ? 'block':'none';
 }
 document.getElementById('gateRole').onchange = (e)=>{
-  showGatePanel(e.target.value === 'Patient' ? 'signin' : 'staff');
+  showGatePanel(e.target.value === 'Patient' ? 'signin' : 'staffSignIn');
 };
 document.getElementById('gotoSignUp').onclick = ()=> showGatePanel('signup');
 document.getElementById('gotoForgot').onclick = ()=> showGatePanel('forgot');
 document.getElementById('backToSignInFromSignUp').onclick = ()=> showGatePanel('signin');
 document.getElementById('backToSignInFromForgot').onclick = ()=> showGatePanel('signin');
+document.getElementById('gotoStaffSignUp').onclick = ()=> showGatePanel('staffSignUp');
+document.getElementById('backToSignInFromStaffSignUp').onclick = ()=> showGatePanel('staffSignIn');
 
-/* fixed: the name field used to stay red forever once an empty submit was attempted;
-   now it clears as soon as the person starts typing again */
-document.getElementById('gateName').addEventListener('input', function(){
-  this.classList.remove('field-error');
+/* clear field-error styling as soon as the person starts typing again */
+['gateUsername','gatePassword'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', function(){ this.classList.remove('field-error'); });
 });
 
-document.getElementById('gateEnterBtn').onclick = ()=>{
-  const nameInput = document.getElementById('gateName');
-  const pinInput = document.getElementById('gatePin');
-  const name = nameInput.value.trim();
-  const pin = pinInput.value.trim();
+document.getElementById('gateEnterBtn').onclick = async ()=>{
+  const btn = document.getElementById('gateEnterBtn');
+  const userInput = document.getElementById('gateUsername');
+  const passInput = document.getElementById('gatePassword');
+  const username = normUsername(userInput.value);
+  const pass = passInput.value;
+  if(!username){ userInput.classList.add('field-error'); userInput.focus(); return; }
+  if(!pass){ passInput.classList.add('field-error'); passInput.focus(); return; }
+  btn.disabled = true;
+  try{
+    const acct = await getStaffAccount(username);
+    if(!acct){
+      userInput.classList.add('field-error');
+      toast('No staff account found for that username. Use "Create account" below.', 'error');
+      return;
+    }
+    const check = await derivePasswordHash(pass, acct.salt);
+    if(check.hash !== acct.passwordHash){
+      passInput.classList.add('field-error');
+      toast('Incorrect password.', 'error');
+      return;
+    }
+    userInput.classList.remove('field-error');
+    passInput.classList.remove('field-error');
+    document.getElementById('loginGate').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    document.getElementById('topbarUser').innerHTML = `${sanitize(acct.name)}<br><span style="opacity:.75;">${sanitize(acct.role)}</span>`;
+    window.__staffName = acct.name;
+    window.__staffUsername = acct.username;
+    window.__staffRole = acct.role;
+    userInput.value = ''; passInput.value = '';
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+document.getElementById('gsuCreateBtn').onclick = async ()=>{
+  const btn = document.getElementById('gsuCreateBtn');
+  const name = document.getElementById('gsuName').value.trim();
+  const username = normUsername(document.getElementById('gsuUsername').value);
+  const pass = document.getElementById('gsuPassword').value;
+  const pass2 = document.getElementById('gsuPassword2').value;
   const role = document.getElementById('gateRole').value;
-  const storedPin = localStorage.getItem('kgmuStaffPin') || 'KGMU2024';
-  if(!name){ nameInput.classList.add('field-error'); nameInput.focus(); return; }
-  if(!pin){ pinInput.classList.add('field-error'); pinInput.focus(); return; }
-  if(pin !== storedPin){ pinInput.classList.add('field-error'); pinInput.focus(); alert('Incorrect PIN. Contact your coordinator.'); return; }
-  nameInput.classList.remove('field-error');
-  pinInput.classList.remove('field-error');
-  document.getElementById('loginGate').style.display = 'none';
-  document.getElementById('mainApp').style.display = 'block';
-  document.getElementById('topbarUser').innerHTML = `${sanitize(name)}<br><span style="opacity:.75;">${sanitize(role)}</span>`;
-  window.__staffName = name;
-  window.__staffRole = role;
+  if(!name || !username || !pass){ toast('Please fill in your name, username, and password.', 'error'); return; }
+  if(!/^[a-z0-9._-]{3,32}$/.test(username)){ toast('Username must be 3\u201332 characters: letters, numbers, dot, dash, underscore.', 'error'); return; }
+  if(pass.length < 8){ toast('Password must be at least 8 characters.', 'error'); return; }
+  if(pass !== pass2){ toast('Passwords do not match.', 'error'); return; }
+  btn.disabled = true;
+  try{
+    const existing = await getStaffAccount(username);
+    if(existing){ toast('That username is taken. Please log in or choose another.', 'error'); showGatePanel('staffSignIn'); return; }
+    const {hash, salt} = await derivePasswordHash(pass);
+    const acct = {name, username, role, passwordHash:hash, salt, createdAt:new Date().toISOString()};
+    const res = await saveStaffAccount(acct);
+    if(!res) throw new Error('save failed');
+    document.getElementById('loginGate').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    document.getElementById('topbarUser').innerHTML = `${sanitize(name)}<br><span style="opacity:.75;">${sanitize(role)}</span>`;
+    window.__staffName = name;
+    window.__staffUsername = username;
+    window.__staffRole = role;
+  }catch(e){
+    toast('Could not create the account, please try again.', 'error');
+  } finally {
+    btn.disabled = false;
+  }
 };
 
 /* ---------- LOGOUT ---------- */
@@ -1952,10 +2114,11 @@ function doLogout(){
   document.getElementById('mainApp').style.display = 'none';
   document.getElementById('patientPortalScreen').style.display = 'none';
   document.getElementById('loginGate').style.display = 'flex';
-  showGatePanel('staff');
-  document.getElementById('gateName').value = '';
-  document.getElementById('gatePin').value = '';
+  showGatePanel('staffSignIn');
+  document.getElementById('gateUsername').value = '';
+  document.getElementById('gatePassword').value = '';
   window.__staffName = '';
+  window.__staffUsername = '';
   window.__staffRole = '';
 }
 document.getElementById('staffLogoutBtn').onclick = ()=>{
@@ -1977,19 +2140,35 @@ document.getElementById('changePinBtn').onclick = ()=>{
 document.getElementById('pinChangeClose').onclick = ()=> document.getElementById('pinChangeOverlay').classList.remove('open');
 document.getElementById('pinChangeCancel').onclick = ()=> document.getElementById('pinChangeOverlay').classList.remove('open');
 document.getElementById('pinChangeOverlay').onclick = (e)=>{ if(e.target===e.currentTarget) e.currentTarget.classList.remove('open'); };
-document.getElementById('pinChangeSave').onclick = ()=>{
-  const oldPin = document.getElementById('pinOld').value.trim();
-  const newPin = document.getElementById('pinNew').value.trim();
-  const newPin2 = document.getElementById('pinNew2').value.trim();
-  const storedPin = localStorage.getItem('kgmuStaffPin') || 'KGMU2024';
-  if(!oldPin){ alert('Enter your current PIN.'); return; }
-  if(oldPin !== storedPin){ alert('Current PIN is incorrect.'); return; }
-  if(newPin.length < 4){ alert('New PIN must be at least 4 characters.'); return; }
-  if(newPin !== newPin2){ alert('New PINs do not match.'); return; }
-  if(newPin === oldPin){ alert('New PIN must be different from the current PIN.'); return; }
-  localStorage.setItem('kgmuStaffPin', newPin);
-  document.getElementById('pinChangeOverlay').classList.remove('open');
-  alert('PIN changed successfully. Use your new PIN for the next login.');
+document.getElementById('pinChangeSave').onclick = async ()=>{
+  const btn = document.getElementById('pinChangeSave');
+  const oldPass = document.getElementById('pinOld').value;
+  const newPass = document.getElementById('pinNew').value;
+  const newPass2 = document.getElementById('pinNew2').value;
+  if(!oldPass){ toast('Enter your current password.', 'error'); return; }
+  if(newPass.length < 8){ toast('New password must be at least 8 characters.', 'error'); return; }
+  if(newPass !== newPass2){ toast('New passwords do not match.', 'error'); return; }
+  if(newPass === oldPass){ toast('New password must be different from the current password.', 'error'); return; }
+  if(!window.__staffUsername){ toast('Could not identify your account. Please log out and back in.', 'error'); return; }
+  btn.disabled = true;
+  try{
+    const acct = await getStaffAccount(window.__staffUsername);
+    if(!acct){ toast('Could not find your account.', 'error'); return; }
+    const check = await derivePasswordHash(oldPass, acct.salt);
+    if(check.hash !== acct.passwordHash){ toast('Current password is incorrect.', 'error'); return; }
+    const {hash, salt} = await derivePasswordHash(newPass);
+    acct.passwordHash = hash;
+    acct.salt = salt;
+    acct.updatedAt = new Date().toISOString();
+    const res = await saveStaffAccount(acct);
+    if(!res) throw new Error('save failed');
+    document.getElementById('pinChangeOverlay').classList.remove('open');
+    toast('Password changed successfully. Use it next time you log in.', 'success');
+  }catch(e){
+    toast('Could not change the password, please try again.', 'error');
+  } finally {
+    btn.disabled = false;
+  }
 };
 
 /* ---------- CONFIRMATION MODAL ---------- */
@@ -2057,13 +2236,26 @@ document.getElementById('patientSignInBtn').onclick = async ()=>{
   const btn = document.getElementById('patientSignInBtn');
   const mobile = normMobile(document.getElementById('psiMobile').value);
   const pass = document.getElementById('psiPassword').value;
-  if(!mobile || !pass){ alert('Enter your mobile number and password.'); return; }
+  if(!mobile || !pass){ toast('Enter your mobile number and password.', 'error'); return; }
   btn.disabled = true;
   try{
     const acct = await getPatientAccount(mobile);
-    if(!acct){ alert('No account found for this mobile number. Use "New patient? Create account" below.'); return; }
-    const hash = await hashPassword(pass);
-    if(acct.passwordHash !== hash){ alert('Incorrect password.'); return; }
+    if(!acct){ toast('No account found for this mobile number. Use "New patient? Create account" below.', 'error'); return; }
+    let ok = false;
+    if(acct.salt){
+      const check = await derivePasswordHash(pass, acct.salt);
+      ok = check.hash === acct.passwordHash;
+    } else {
+      /* legacy account created before the salted-hash upgrade */
+      ok = (await legacyHashPassword(pass)) === acct.passwordHash;
+      if(ok){
+        const upgraded = await derivePasswordHash(pass);
+        acct.passwordHash = upgraded.hash;
+        acct.salt = upgraded.salt;
+        await savePatientAccount(acct);
+      }
+    }
+    if(!ok){ toast('Incorrect password.', 'error'); return; }
     enterPatientPortal(acct);
   } finally {
     btn.disabled = false;
@@ -2076,21 +2268,21 @@ document.getElementById('patientSignUpBtn').onclick = async ()=>{
   const uhid = document.getElementById('psuUhid').value.trim();
   const pass = document.getElementById('psuPassword').value;
   const pass2 = document.getElementById('psuPassword2').value;
-  if(!name || !mobile || !pass){ alert('Please fill in your name, mobile number, and password.'); return; }
-  if(mobile.length !== 10){ alert('Please enter a valid 10-digit mobile number.'); return; }
-  if(pass.length < 6){ alert('Password must be at least 6 characters.'); return; }
-  if(pass !== pass2){ alert('Passwords do not match.'); return; }
+  if(!name || !mobile || !pass){ toast('Please fill in your name, mobile number, and password.', 'error'); return; }
+  if(mobile.length !== 10){ toast('Please enter a valid 10-digit mobile number.', 'error'); return; }
+  if(pass.length < 6){ toast('Password must be at least 6 characters.', 'error'); return; }
+  if(pass !== pass2){ toast('Passwords do not match.', 'error'); return; }
   btn.disabled = true;
   try{
     const existing = await getPatientAccount(mobile);
-    if(existing){ alert('An account already exists for this mobile number. Please log in instead.'); showGatePanel('signin'); return; }
-    const passwordHash = await hashPassword(pass);
-    const acct = {name, mobile, uhid, passwordHash, createdAt: new Date().toISOString()};
+    if(existing){ toast('An account already exists for this mobile number. Please log in instead.', 'error'); showGatePanel('signin'); return; }
+    const {hash, salt} = await derivePasswordHash(pass);
+    const acct = {name, mobile, uhid, passwordHash:hash, salt, createdAt: new Date().toISOString()};
     const res = await savePatientAccount(acct);
     if(!res) throw new Error('save failed');
     enterPatientPortal(acct);
   }catch(e){
-    alert('Could not create the account, please try again.');
+    toast('Could not create the account, please try again.', 'error');
   } finally {
     btn.disabled = false;
   }
@@ -2101,22 +2293,26 @@ document.getElementById('patientResetBtn').onclick = async ()=>{
   const currentPass = document.getElementById('pfCurrentPassword').value;
   const pass = document.getElementById('pfPassword').value;
   const pass2 = document.getElementById('pfPassword2').value;
-  if(!mobile || !currentPass || !pass){ alert('Enter your mobile number, current password, and new password.'); return; }
-  if(pass.length < 6){ alert('New password must be at least 6 characters.'); return; }
-  if(pass !== pass2){ alert('Passwords do not match.'); return; }
+  if(!mobile || !currentPass || !pass){ toast('Enter your mobile number, current password, and new password.', 'error'); return; }
+  if(pass.length < 6){ toast('New password must be at least 6 characters.', 'error'); return; }
+  if(pass !== pass2){ toast('Passwords do not match.', 'error'); return; }
   btn.disabled = true;
   try{
     const acct = await getPatientAccount(mobile);
-    if(!acct){ alert('No account found for this mobile number.'); return; }
-    const currentHash = await hashPassword(currentPass);
-    if(acct.passwordHash !== currentHash){ alert('Current password is incorrect.'); return; }
-    acct.passwordHash = await hashPassword(pass);
+    if(!acct){ toast('No account found for this mobile number.', 'error'); return; }
+    const currentOk = acct.salt
+      ? (await derivePasswordHash(currentPass, acct.salt)).hash === acct.passwordHash
+      : (await legacyHashPassword(currentPass)) === acct.passwordHash;
+    if(!currentOk){ toast('Current password is incorrect.', 'error'); return; }
+    const {hash, salt} = await derivePasswordHash(pass);
+    acct.passwordHash = hash;
+    acct.salt = salt;
     acct.updatedAt = new Date().toISOString();
     await savePatientAccount(acct);
-    alert('Password reset. Please log in with your new password.');
+    toast('Password reset. Please log in with your new password.', 'success');
     showGatePanel('signin');
   }catch(e){
-    alert('Could not reset the password, please try again.');
+    toast('Could not reset the password, please try again.', 'error');
   } finally {
     btn.disabled = false;
   }
